@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Bubble Buddies prova</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a happy kids' toy, loud and round
+   IDEA: the Roblox HUD of Bubble Buddies, playable with one thumb
+   PICTURE: the live world scene with avatar, bubbles and pets
+   COLOUR and TYPE: zone colours lead; sky blue + candy accents; Fredoka
+   LAYOUT: scene on top, stats over it, big BLOW button and menu below */
+:root{color-scheme:light;--ink:#231e3c;--blue:#46c8ff;--green:#50d26e;--gold:#ffbe28;--red:#ff5a5a;--purple:#aa6eff;--pink:#ff6eaa}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden;background:#231e3c;font-family:Fredoka,system-ui,sans-serif;color:#fff;user-select:none;-webkit-user-select:none}
+.app{position:fixed;inset:0;display:flex;flex-direction:column;max-width:560px;margin:auto}
+.stage{position:relative;flex:1 1 auto;min-height:260px;overflow:hidden}
+canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.txt{text-shadow:0 2px 0 var(--ink),2px 0 0 var(--ink),-2px 0 0 var(--ink),0 -2px 0 var(--ink)}
+.stats{position:absolute;left:10px;top:10px;background:rgba(255,255,255,.88);border:3px solid var(--ink);border-radius:18px;padding:6px 10px;width:min(62%,250px)}
+.coins{font-size:24px;font-weight:700;color:var(--gold)}
+.bar{position:relative;height:28px;background:#3c3c5a;border:2px solid var(--ink);border-radius:12px;overflow:hidden;margin:2px 0}
+.fill{position:absolute;inset:0 auto 0 0;width:0;background:var(--blue);transition:width .15s}
+.bar span{position:relative;display:block;text-align:center;font-size:16px;line-height:24px}
+.mult{font-size:14px;color:var(--purple)}
+.toasts{position:absolute;top:8px;right:8px;left:40%;display:flex;flex-direction:column;align-items:flex-end;gap:6px;pointer-events:none}
+.toast{border:3px solid var(--ink);border-radius:12px;padding:5px 10px;font-size:15px;animation:pop .25s cubic-bezier(.3,1.6,.5,1)}
+@keyframes pop{from{transform:scale(.5)}}
+.dock{flex:none;background:#2e2850;padding:10px 10px max(10px,env(safe-area-inset-bottom));display:grid;gap:10px}
+.row{display:flex;gap:10px;align-items:stretch}
+button{font:inherit;color:#fff;border:3px solid var(--ink);border-radius:16px;background:var(--blue);cursor:pointer;box-shadow:inset 0 -5px 0 rgba(0,0,0,.18);transition:transform .06s;min-height:44px}
+button:active{transform:scale(.93)}
+button:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.blow{flex:1;font-size:32px;font-weight:700;min-height:84px}
+.auto{width:96px;font-size:18px;background:#9696aa}
+.auto.on{background:var(--green)}
+.menu{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px}
+.menu button{padding:4px 0;font-size:12px;line-height:1.1;display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:58px}
+.menu b{font-size:24px;line-height:1.1}
+.sheet{position:fixed;inset:0;background:rgba(15,12,35,.55);display:none;align-items:flex-end;justify-content:center;z-index:20}
+.sheet.open{display:flex}
+.panel{width:100%;max-width:560px;max-height:78%;background:#faf8ff;color:var(--ink);border:4px solid var(--ink);border-bottom:0;border-radius:24px 24px 0 0;display:flex;flex-direction:column;animation:up .2s ease-out}
+@keyframes up{from{transform:translateY(40%)}}
+.head{display:flex;align-items:center;justify-content:space-between;padding:10px 12px;border-bottom:3px solid var(--ink);border-radius:20px 20px 0 0;color:#fff;font-size:22px;font-weight:700}
+.head button{background:var(--red);width:52px;font-size:20px}
+.body{overflow:auto;padding:12px;display:grid;gap:8px}
+.item{display:flex;align-items:center;gap:10px;background:#ebebfa;border:2px solid var(--ink);border-radius:14px;padding:8px 10px}
+.item.own{background:#d2f5d7}
+.item .n{flex:1;font-size:17px;font-weight:700;line-height:1.2}
+.item small{display:block;font-weight:500;color:#2a86b8;font-size:14px}
+.item button{min-width:96px;padding:6px 8px;font-size:16px}
+.grey{background:#aaaabe!important}
+.tabs{display:flex;gap:8px}.tabs button{flex:1;font-size:16px;background:#9696aa}.tabs button.on{background:var(--gold)}
+.pets{display:grid;grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:8px}
+.pet{background:#f0f0ff;border:3px solid;border-radius:14px;padding:6px 2px;text-align:center;font-size:12px;color:var(--ink);position:relative;min-height:auto;box-shadow:none}
+.pet.eq::after{content:"✔";position:absolute;top:2px;left:6px;color:var(--green);font-size:16px;font-weight:700}
+.pet svg{width:52px;height:52px;display:block;margin:0 auto 2px}
+.big{font-size:22px;font-weight:700;padding:12px}
+input{font:inherit;font-size:20px;padding:10px 12px;border:3px solid var(--ink);border-radius:14px;width:100%;text-align:center;text-transform:uppercase}
+.center{text-align:center;font-size:17px}
+.hatch{position:fixed;inset:0;background:rgba(10,10,30,.8);z-index:30;display:none;flex-direction:column;align-items:center;justify-content:center;gap:6px}
+.hatch.open{display:flex}
+.egg{width:150px;height:190px;border:5px solid var(--ink);border-radius:50% 50% 46% 46%/60% 60% 40% 40%;animation:shake .9s ease-in}
+@keyframes shake{0%,100%{transform:rotate(0)}15%{transform:rotate(14deg)}30%{transform:rotate(-14deg)}45%{transform:rotate(16deg)}60%{transform:rotate(-18deg)}75%{transform:rotate(20deg)}90%{transform:rotate(-20deg)}}
+.reveal svg{width:170px;height:170px;animation:pop .45s cubic-bezier(.3,1.6,.5,1)}
+.reveal{display:flex;flex-direction:column;align-items:center;font-size:26px;font-weight:700}
+.note{font-size:12px;opacity:.7;text-align:center;margin:0}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="stage" id="stage">
+    <canvas id="cv"></canvas>
+    <div class="stats"><div class="coins txt" id="coins">🪙 0</div><div class="bar"><div class="fill" id="fill"></div><span class="txt" id="bub">🫧 0 / 25</span></div><div class="mult" id="mult"></div></div>
+    <div class="toasts" id="toasts"></div>
+  </div>
+  <div class="dock">
+    <div class="row"><button class="blow txt" id="blow">🫧 SOFFIA!</button><button class="auto txt" id="auto">▶ AUTO</button></div>
+    <div class="menu">
+      <button class="txt" style="background:#ffaa3c" data-open="shop"><b>🛒</b>Negozio</button>
+      <button class="txt" style="background:#78c878" data-open="pets"><b>🐾</b>Animali</button>
+      <button class="txt" style="background:var(--purple)" data-open="rebirth"><b>🌀</b>Rinascita</button>
+      <button class="txt" style="background:#50aaff" data-open="zones"><b>🗺️</b>Mondi</button>
+      <button class="txt" style="background:var(--pink)" data-open="codes"><b>🎟️</b>Codici</button>
+      <button class="txt" style="background:var(--red)" id="gift"><b>🎁</b><span id="giftT">Regalo</span></button>
+    </div>
+    <p class="note">Prova nel browser di Bubble Buddies: tocca l'uovo 🥚 per schiudere, il cerchio verde 💰 per vendere.</p>
+  </div>
+</div>
+<div class="sheet" id="sheet"><div class="panel"><div class="head txt" id="sheetHead"><span id="sheetTitle"></span><button class="txt" id="close" aria-label="Chiudi">✖</button></div><div class="body" id="sheetBody"></div></div></div>
+<div class="hatch" id="hatch"></div>
+<script>
+{
+const $=id=>document.getElementById(id);
+const short=n=>{const s=["","K","M","B","T","Qa"];let i=0;n=Math.floor(n);while(n>=1000&&i<s.length-1){n/=1000;i++}return (i?(n>=100?Math.floor(n):(Math.floor(n*(n>=10?10:100))/(n>=10?10:100))):n)+s[i]};
+const WANDS=[["Bubble Stick",1,0],["Twig Wand",3,40],["Star Wand",8,250],["Rainbow Wand",20,1200],["Candy Wand",50,6000],["Cloud Wand",130,30000],["Dragon Wand",350,150000],["Unicorn Wand",900,800000],["Galaxy Wand",2500,4e6],["Cosmic Wand",7000,2e7]];
+const JARS=[["Tiny Jar",25,0],["Glass Jar",100,75],["Big Bottle",400,400],["Bubble Barrel",1500,2000],["Candy Tank",6000,9000],["Cloud Sack",25000,40000],["Mega Tank",1e5,180000],["Giga Dome",5e5,9e5],["Star Vault",2.5e6,5e6],["Black Hole",1e7,2.5e7]];
+const RAR={Common:["#c8c8c8",1,"Comune"],Uncommon:["#5adc5a",2,"Non comune"],Rare:["#4696ff",3,"Raro"],Epic:["#be50ff",4,"Epico"],Legendary:["#ffbe1e",5,"Leggendario"],Mythic:["#ff3c78",6,"Mitico"]};
+const PETS={Kitty:["Kitty","Common",.2,"#ffaa50","cat"],Puppy:["Puppy","Common",.3,"#be8c5a","dog"],Bunny:["Bunny","Uncommon",.6,"#fafafa","bunny"],Fox:["Fox","Rare",1.2,"#f06e28","cat"],Panda:["Panda","Epic",2.5,"#f0f0f0","dog"],GoldUnicorn:["Golden Unicorn","Legendary",8,"#ffd700","horn"],
+GummyBear:["Gummy Bear","Common",2,"#ff5050","dog"],CupcakeCat:["Cupcake Cat","Uncommon",3.5,"#ffb4dc","cat"],LolliDog:["Lolli Dog","Rare",6,"#78dcff","dog"],CandyDragon:["Candy Dragon","Epic",14,"#ff78c8","wings"],CottonUnicorn:["Cotton Unicorn","Legendary",40,"#ffc8fa","horn"],
+CloudPuppy:["Cloud Puppy","Common",12,"#ebf5ff","dog"],SkyOwl:["Sky Owl","Uncommon",20,"#96beff","wings"],RainbowFox:["Rainbow Fox","Rare",38,"#ff8c5a","cat"],AngelCat:["Angel Cat","Epic",90,"#ffffe6","wings"],StormDragon:["Storm Dragon","Legendary",260,"#505ac8","wings"],
+AlienBlob:["Alien Blob","Common",110,"#78ff78","antenna"],RoboDog:["Robo Dog","Uncommon",180,"#aab4be","antenna"],StarBunny:["Star Bunny","Rare",350,"#fff078","bunny"],CometPhoenix:["Comet Phoenix","Epic",900,"#ff6428","wings"],GalaxyDragon:["Galaxy Dragon","Legendary",3000,"#6e3cdc","wings"],BubbleKing:["Bubble King","Mythic",15,"#82dcff","horn"]};
+const ZONES=[{n:"Prato Soleggiato",m:1,p:0,sky:["#7fd3ff","#d8f3ff"],g:"#6ec846",a:"#ffe65a",egg:["Meadow Egg",50,"#8cdc6e",[["Kitty",50],["Puppy",30],["Bunny",14],["Fox",5],["Panda",.9],["GoldUnicorn",.1]]]},
+{n:"Terra delle Caramelle",m:3,p:2500,sky:["#ffb3dd","#fff0f8"],g:"#ffafd7",a:"#ff5a96",egg:["Candy Egg",1500,"#ff96d2",[["GummyBear",50],["CupcakeCat",32],["LolliDog",13],["CandyDragon",4.9],["CottonUnicorn",.1]]]},
+{n:"Regno delle Nuvole",m:8,p:75000,sky:["#a8c8ff","#ffffff"],g:"#f0f6ff",a:"#96c8ff",egg:["Cloud Egg",40000,"#dcebff",[["CloudPuppy",50],["SkyOwl",32],["RainbowFox",13],["AngelCat",4.9],["StormDragon",.1]]]},
+{n:"Stazione Spaziale",m:25,p:2.5e6,sky:["#0d0b2a","#3a2a7a"],g:"#3c286e",a:"#50ffe6",egg:["Space Egg",1.5e6,"#7850dc",[["AlienBlob",50],["RoboDog",32],["StarBunny",13],["CometPhoenix",4.9],["GalaxyDragon",.1]]]}];
+const CODES={BUBBLES:{c:250},POP:{c:500},FRIENDS:{c:1000},BUBBLEKING:{pet:"BubbleKing"}};
+let S={coins:0,bub:0,total:0,wand:0,jar:0,reb:0,maxZ:0,zone:0,pets:[{u:1,id:"Kitty"}],eq:[1],next:2,codes:{}};
+try{const s=JSON.parse(localStorage.getItem("bb-demo")||"null");if(s&&s.pets)S=Object.assign(S,s)}catch(e){}
+const save=()=>{try{localStorage.setItem("bb-demo",JSON.stringify(S))}catch(e){}};
+const slots=()=>Math.min(6,3+Math.floor(S.reb/2));
+const boost=()=>1+S.eq.reduce((a,u)=>{const p=S.pets.find(p=>p.u===u);return a+(p?PETS[p.id][2]:0)},0);
+const mult=()=>boost()*ZONES[S.zone].m*(1+S.reb);
+const amount=()=>Math.max(1,Math.floor(WANDS[S.wand][1]*mult()));
+const cap=()=>JARS[S.jar][1];
+const rebPrice=()=>Math.floor(150000*3**S.reb);
+const toast=(t,c="#5aaaff")=>{const d=document.createElement("div");d.className="toast txt";d.style.background=c;d.textContent=t;const h=$("toasts");h.prepend(d);while(h.children.length>3)h.lastChild.remove();setTimeout(()=>d.remove(),2600)};
+const spend=p=>{if(S.coins<p){toast("Ti servono "+short(p)+" 🪙","#ff5a5a");return false}S.coins-=p;return true};
+function hud(){$("coins").textContent="🪙 "+short(S.coins);const r=Math.min(1,S.bub/cap());$("fill").style.width=r*100+"%";$("fill").style.background=r>=1?"#ff6e50":"#46c8ff";$("bub").textContent="🫧 "+short(S.bub)+" / "+short(cap());$("mult").textContent="x"+short(mult())+" bolle · 📍"+ZONES[S.zone].n;save()}
+function petSVG(id){const[,,,c,e]=PETS[id];const r=RAR[PETS[id][1]][0];let x="";
+if(e==="cat")x=`<path d="M22 30 28 12 38 26Z M78 30 72 12 62 26Z" fill="${c}" stroke="#231e3c" stroke-width="3"/>`;
+if(e==="dog")x=`<ellipse cx="16" cy="48" rx="9" ry="16" fill="${c}" stroke="#231e3c" stroke-width="3" opacity=".85"/><ellipse cx="84" cy="48" rx="9" ry="16" fill="${c}" stroke="#231e3c" stroke-width="3" opacity=".85"/>`;
+if(e==="bunny")x=`<ellipse cx="38" cy="12" rx="7" ry="18" fill="${c}" stroke="#231e3c" stroke-width="3"/><ellipse cx="62" cy="12" rx="7" ry="18" fill="${c}" stroke="#231e3c" stroke-width="3"/>`;
+if(e==="horn")x=`<path d="M44 22 50 -2 56 22Z" fill="#fff096" stroke="#231e3c" stroke-width="3"/>`;
+if(e==="antenna")x=`<path d="M38 22 34 6M62 22 66 6" stroke="#231e3c" stroke-width="3"/><circle cx="34" cy="6" r="5" fill="#ff5050"/><circle cx="66" cy="6" r="5" fill="#ff5050"/>`;
+if(e==="wings")x=`<path d="M14 50 0 34 4 60Z M86 50 100 34 96 60Z" fill="#fff" stroke="#231e3c" stroke-width="3"/>`;
+return `<svg viewBox="-4 -6 108 110">${x}<circle cx="50" cy="55" r="38" fill="${c}" stroke="${r}" stroke-width="6"/><circle cx="37" cy="50" r="6" fill="#231e3c"/><circle cx="63" cy="50" r="6" fill="#231e3c"/><circle cx="35" cy="48" r="2" fill="#fff"/><circle cx="61" cy="48" r="2" fill="#fff"/><circle cx="27" cy="64" r="5" fill="#ff96aa" opacity=".6"/><circle cx="73" cy="64" r="5" fill="#ff96aa" opacity=".6"/><path d="M44 66q6 6 12 0" stroke="#231e3c" stroke-width="3" fill="none"/></svg>`}
+function equipBest(){S.eq=[...S.pets].sort((a,b)=>PETS[b.id][2]-PETS[a.id][2]).slice(0,slots()).map(p=>p.u)}
+function give(id){S.pets.push({u:S.next++,id});const b=boost(),old=S.eq;equipBest();if(boost()<b)S.eq=old}
+// ----- world scene -----
+const cv=$("cv"),cx=cv.getContext("2d");let W=0,H=0,px=0,tx=null,act=null,parts=[],pp=[],t0=performance.now();
+function size(){const r=cv.getBoundingClientRect(),d=devicePixelRatio||1;W=r.width;H=r.height;cv.width=W*d;cv.height=H*d;cx.setTransform(d,0,0,d,0,0);if(!px)px=W*.5}
+new ResizeObserver(size).observe(cv);
+const K=()=>Math.min(1.9,Math.max(1,H/330)),gy=()=>H*.8,sellX=()=>W*.16,eggX=()=>W*.84;
+function rr(x,y,w,h,r,f){cx.fillStyle=f;cx.beginPath();cx.roundRect(x,y,w,h,r);cx.fill();cx.lineWidth=3;cx.strokeStyle="#231e3c";cx.stroke()}
+function decor(z,t){const g=gy();cx.save();for(let i=0;i<7;i++){const x=(i*0.17+.04)*W,s=(.7+((i*37)%5)/10)*K(),y=g-6;if(Math.abs(x-sellX())<40*K()||Math.abs(x-eggX())<40*K())continue;
+ if(z===0){rr(x-4,y-40*s,8,40*s,3,"#78502d");cx.fillStyle="#3caa3c";cx.beginPath();cx.arc(x,y-48*s,22*s,0,7);cx.fill();cx.stroke()}
+ if(z===1){rr(x-2,y-50*s,5,50*s,2,"#fff");cx.fillStyle=["#ff508c","#78dcff","#ffc83c","#aa78ff"][i%4];cx.beginPath();cx.arc(x,y-58*s,16*s,0,7);cx.fill();cx.stroke()}
+ if(z===2){cx.fillStyle="#fff";for(let k=0;k<3;k++){cx.beginPath();cx.arc(x+k*14-14,y-30*s-Math.sin(t/900+i)*4-(k===1?8:0),14*s,0,7);cx.fill()}}
+ if(z===3){cx.fillStyle="#50ffe6";cx.beginPath();cx.moveTo(x-5,y);cx.lineTo(x,y-26*s);cx.lineTo(x+5,y);cx.fill();cx.fillStyle=["#ff7850","#50c8ff","#c878ff"][i%3];cx.beginPath();cx.arc(x+10,H*.18+(i%3)*18,10*s,0,7);cx.fill()}}
+ if(z===3){cx.fillStyle="#fff";for(let i=0;i<40;i++){cx.globalAlpha=.4+.6*Math.abs(Math.sin(t/700+i));cx.fillRect((i*97)%W,(i*53)%(g*.9),2,2)}cx.globalAlpha=1}
+ cx.restore()}
+function avatar(x,y,t,walk){const b=walk?Math.sin(t/80)*3:0;rr(x-9,y-22,8,22,3,"#2d5ab4");rr(x+1,y-22,8,22,3,"#2d5ab4");rr(x-13,y-50+b*.3,26,30,5,"#ff6e50");rr(x-11,y-74+b*.3,22,22,6,"#ffd296");
+ cx.fillStyle="#231e3c";cx.fillRect(x-6,y-66,4,4);cx.fillRect(x+3,y-66,4,4);cx.beginPath();cx.arc(x,y-59,4,0,Math.PI);cx.stroke();
+ rr(x+12,y-48,4,22,2,WANDS[S.wand][0]==="Bubble Stick"?"#fff":"#ffd23c");cx.strokeStyle="#231e3c";cx.beginPath();cx.arc(x+14,y-52,6,0,7);cx.stroke()}
+function petDraw(x,y,id){const[,,,c,e]=PETS[id];cx.save();cx.translate(x,y);cx.lineWidth=2.5;cx.strokeStyle="#231e3c";cx.fillStyle=c;
+ if(e==="cat"||e==="bunny"){for(const s of[-1,1]){cx.beginPath();cx.ellipse(s*7,-14,e==="bunny"?3.5:5,e==="bunny"?10:6,s*.3,0,7);cx.fill();cx.stroke()}}
+ if(e==="wings"){cx.fillStyle="#fff";for(const s of[-1,1]){cx.beginPath();cx.ellipse(s*15,-2,7,4,s*.5,0,7);cx.fill();cx.stroke()}cx.fillStyle=c}
+ if(e==="horn"){cx.fillStyle="#fff096";cx.beginPath();cx.moveTo(-3,-12);cx.lineTo(0,-24);cx.lineTo(3,-12);cx.fill();cx.stroke();cx.fillStyle=c}
+ cx.beginPath();cx.arc(0,0,13,0,7);cx.fill();cx.strokeStyle=RAR[PETS[id][1]][0];cx.lineWidth=3;cx.stroke();cx.fillStyle="#231e3c";cx.beginPath();cx.arc(-5,-2,2.5,0,7);cx.arc(5,-2,2.5,0,7);cx.fill();cx.restore()}
+const zoom=(x,y,k,f)=>{cx.save();cx.translate(x,y);cx.scale(k,k);cx.translate(-x,-y);f();cx.restore()};
+function frame(now){const t=now,dt=Math.min(50,now-t0);t0=now;const z=ZONES[S.zone],g=gy(),k=K();
+ const sky=cx.createLinearGradient(0,0,0,g);sky.addColorStop(0,z.sky[0]);sky.addColorStop(1,z.sky[1]);cx.fillStyle=sky;cx.fillRect(0,0,W,H);
+ decor(S.zone,t);cx.fillStyle=z.g;cx.fillRect(0,g,W,H-g);cx.fillStyle="rgba(0,0,0,.12)";cx.fillRect(0,g,W,6);
+ // sell pad
+ cx.fillStyle="#3cdc64";cx.beginPath();cx.ellipse(sellX(),g+8,34,10,0,0,7);cx.fill();cx.strokeStyle="#231e3c";cx.lineWidth=3;cx.stroke();
+ cx.font="700 16px Fredoka";cx.textAlign="center";cx.lineWidth=4;cx.strokeText("💰 VENDI",sellX(),g-92*k);cx.fillStyle="#fff";cx.fillText("💰 VENDI",sellX(),g-92*k);
+ // egg
+ const ex=eggX();zoom(ex,g,k,()=>{rr(ex-26,g-14,52,16,6,"#fafafa");cx.fillStyle=z.egg[2];cx.beginPath();cx.ellipse(ex,g-38,19,25,Math.sin(t/300)*.06,0,7);cx.fill();cx.stroke();
+ cx.lineWidth=4;cx.strokeText("🥚 "+short(z.egg[1]),ex,g-72);cx.fillStyle="#fff";cx.fillText("🥚 "+short(z.egg[1]),ex,g-72)});
+ // move
+ let walk=false;if(tx!==null){const d=tx-px;if(Math.abs(d)<4){px=tx;tx=null;act&&act();act=null}else{px+=Math.sign(d)*Math.min(Math.abs(d),dt*.35);walk=true}}
+ // full arrow
+ if(S.bub>=cap()){const ax=(px+sellX())/2,bob=Math.sin(t/150)*4;cx.fillStyle="#50ff78";cx.strokeStyle="#231e3c";cx.lineWidth=3;cx.beginPath();cx.moveTo(ax-24+bob,g-100);cx.lineTo(ax+6+bob,g-114);cx.lineTo(ax+6+bob,g-86);cx.closePath();cx.fill();cx.stroke();cx.fillRect(ax+6+bob,g-106,24,12);cx.strokeRect(ax+6+bob,g-106,24,12)}
+ // pets follow
+ const eq=S.eq.map(u=>S.pets.find(p=>p.u===u)).filter(Boolean);while(pp.length<eq.length)pp.push({x:px,y:g-30});pp.length=eq.length;
+ eq.forEach((p,i)=>{const side=i%2?1:-1,tgx=px+side*(30+Math.floor(i/2)*26)*k,tgy=g-(22+Math.abs(Math.sin(t/260+i))*8+(i>2?20:0))*k;pp[i].x+=(tgx-pp[i].x)*.08;pp[i].y+=(tgy-pp[i].y)*.15;zoom(pp[i].x,pp[i].y,k,()=>petDraw(pp[i].x,pp[i].y,p.id))});
+ zoom(px,g,k,()=>avatar(px,g,t,walk));
+ // bubbles
+ parts=parts.filter(b=>(b.l-=dt)>0);for(const b of parts){b.x+=b.vx*dt;b.y+=b.vy*dt;b.r=Math.min(b.R,b.r+dt*.03);cx.globalAlpha=Math.min(1,b.l/300);cx.fillStyle=`hsla(${b.h},90%,80%,.35)`;cx.strokeStyle=`hsla(${b.h},90%,60%,.9)`;cx.lineWidth=2;cx.beginPath();cx.arc(b.x,b.y,b.r,0,7);cx.fill();cx.stroke();cx.fillStyle="rgba(255,255,255,.8)";cx.beginPath();cx.arc(b.x-b.r*.35,b.y-b.r*.35,b.r*.2,0,7);cx.fill();cx.globalAlpha=1}
+ requestAnimationFrame(frame)}
+requestAnimationFrame(frame);
+// ----- actions -----
+let last=0,auto=false,fullNote=0;
+function blow(){const n=performance.now();if(n-last<180)return;last=n;if(S.bub>=cap()){if(n-fullNote>3000){fullNote=n;toast("Barattolo pieno! Vai a VENDERE 💰","#ff7840")}return}
+ const a=Math.min(cap()-S.bub,amount());S.bub+=a;S.total+=a;for(let i=0;i<3;i++)parts.push({x:px+14*K(),y:gy()-56*K(),vx:(Math.random()-.5)*.08,vy:-.05-Math.random()*.06,r:2,R:(6+Math.random()*10)*K(),l:1600+Math.random()*900,h:Math.random()*360});hud()}
+$("blow").onclick=blow;
+$("auto").onclick=()=>{auto=!auto;$("auto").classList.toggle("on",auto);$("auto").textContent=(auto?"⏸":"▶")+" AUTO"};setInterval(()=>auto&&blow(),400);
+function sell(){if(S.bub<=0)return;S.coins+=S.bub;toast("+"+short(S.bub)+" 🪙","#ffbe28");S.bub=0;hud()}
+function hatch(){const egg=ZONES[S.zone].egg;if(S.pets.length>=60)return toast("Borsa piena! Elimina qualche animale","#ff5a5a");if(!spend(egg[1]))return;
+ let r=Math.random()*egg[3].reduce((a,e)=>a+e[1],0),id=egg[3][0][0];for(const[e,w]of egg[3]){r-=w;if(r<=0){id=e;break}}give(id);hud();showHatch(id,egg[2])}
+function showHatch(id,col){const h=$("hatch");h.innerHTML=`<div class="egg" style="background:${col}"></div>`;h.classList.add("open");
+ setTimeout(()=>{const p=PETS[id],r=RAR[p[1]];h.innerHTML=`<div class="reveal txt">${petSVG(id)}<div>${p[0]}</div><div style="color:${r[0]};font-size:20px">${r[2]} · 🫧 +${short(p[2]*10)/10}x</div><div style="font-size:14px;opacity:.8">Tocca per continuare</div></div>`;
+ if(r[1]>=5)toast("⭐ Hai trovato un "+r[2]+"! ⭐","#be50ff")},950);h.onclick=()=>h.classList.remove("open")}
+cv.addEventListener("pointerdown",e=>{const r=cv.getBoundingClientRect(),x=e.clientX-r.left;if(Math.abs(x-sellX())<50){tx=sellX()+30;act=sell}else if(Math.abs(x-eggX())<50){tx=eggX()-40;act=hatch}else{tx=x;act=null}});
+// ----- sheets -----
+let cur=null,tab=0,sel=null;
+const COL={shop:"#ffaa3c",pets:"#78c878",rebirth:"#aa6eff",zones:"#50aaff",codes:"#ff6eaa"};
+const TIT={shop:"🛒 Negozio",pets:"🐾 I miei Animali",rebirth:"🌀 Rinascita",zones:"🗺️ Mondi",codes:"🎟️ Codici"};
+function open(n){cur=n;$("sheetHead").style.background=COL[n];$("sheetTitle").textContent=TIT[n];$("sheet").classList.add("open");render()}
+function closeS(){cur=null;$("sheet").classList.remove("open")}
+$("close").onclick=closeS;$("sheet").onclick=e=>{if(e.target.id==="sheet")closeS()};
+document.querySelectorAll("[data-open]").forEach(b=>b.onclick=()=>open(b.dataset.open));
+function render(){const B=$("sheetBody");if(!cur)return;let h="";
+ if(cur==="shop"){const L=tab?JARS:WANDS,own=tab?S.jar:S.wand;h=`<div class="tabs"><button class="txt ${tab?"":"on"}" data-tab="0">🪄 Bacchette</button><button class="txt ${tab?"on":""}" data-tab="1">🫙 Barattoli</button></div>`;
+  h+=L.map((w,i)=>`<div class="item ${i<=own?"own":""}"><div class="n">${tab?"🫙":"🪄"} ${w[0]}<small>${tab?"Contiene "+short(w[1]):short(w[1])+" a soffio"}</small></div>${i<=own?"<b style='color:#2a9c48'>✔</b>":i===own+1?`<button class="txt ${S.coins>=w[2]?"":"grey"}" data-buy="${i}" style="background:var(--green)">🪙${short(w[2])}</button>`:`<span>🔒 ${short(w[2])}</span>`}</div>`).join("")}
+ if(cur==="pets"){const list=[...S.pets].sort((a,b)=>(S.eq.includes(b.u)-S.eq.includes(a.u))||PETS[b.id][2]-PETS[a.id][2]);const sp=S.pets.find(p=>p.u===sel);
+  h=`<div class="row" style="align-items:center"><div style="flex:1">🐾 ${S.pets.length}/60 · ✔ ${S.eq.length}/${slots()}</div><button class="txt" data-best style="background:var(--gold);padding:6px 12px">⭐ Metti i Migliori</button></div>`;
+  if(sp){const p=PETS[sp.id],on=S.eq.includes(sp.u);h+=`<div class="item"><div class="n">${p[0]}<small style="color:${RAR[p[1]][0]}">${RAR[p[1]][2]} · +${p[2]}x</small></div><button class="txt" data-tog style="background:${on?"#ffa03c":"var(--green)"}">${on?"Togli":"Usa"}</button><button class="txt" data-del style="background:var(--red);min-width:52px">🗑</button></div>`}
+  h+=`<div class="pets">${list.map(p=>`<button class="pet ${S.eq.includes(p.u)?"eq":""}" data-sel="${p.u}" style="border-color:${RAR[PETS[p.id][1]][0]};background:${p.u===sel?"#fff0b4":"#f0f0ff"}">${petSVG(p.id)}${PETS[p.id][0]}<br><span style="color:#2a86b8">+${PETS[p.id][2]}x</span></button>`).join("")}</div>`}
+ if(cur==="rebirth"){const pr=rebPrice();h=`<div class="center">Ricomincia e ottieni <b>x${S.reb+2}</b> bolle PER SEMPRE!<br>Tieni animali e mondi.</div><div class="center big" style="color:var(--purple)">x${S.reb+1} ➜ x${S.reb+2}</div><div class="bar"><div class="fill" style="width:${Math.min(100,S.coins/pr*100)}%;background:var(--purple)"></div><span class="txt">🪙 ${short(S.coins)} / ${short(pr)}</span></div><button class="txt big" data-reb style="background:var(--purple)">🌀 RINASCI!</button>`}
+ if(cur==="zones")h=ZONES.map((z,i)=>`<div class="item" style="background:${z.g}"><div class="n txt" style="color:#fff">${z.n}<small style="color:#fff">🫧 x${z.m}</small></div><button class="txt ${i>S.maxZ+1?"grey":""}" data-zone="${i}" style="background:${i<=S.maxZ?"var(--green)":"var(--gold)"}">${i<=S.maxZ?(i===S.zone?"📍 Qui":"🚀 Vai!"):"🔒 "+short(z.p)}</button></div>`).join("");
+ if(cur==="codes")h=`<input id="code" placeholder="Scrivi un codice" maxlength="20" autocomplete="off"><button class="txt big" data-code style="background:var(--pink)">🎟️ Usa</button><div class="center" id="codeRes">Prova: BUBBLES, POP, FRIENDS, BUBBLEKING</div>`;
+ B.innerHTML=h}
+$("sheetBody").onclick=e=>{const b=e.target.closest("button");if(!b)return;const d=b.dataset;
+ if(d.tab)tab=+d.tab;
+ if(d.buy){const i=+d.buy,L=tab?JARS:WANDS;if(spend(L[i][2])){tab?S.jar=i:S.wand=i;toast("Hai preso: "+L[i][0]+"! ✨","#50d26e")}}
+ if(d.sel)sel=+d.sel;
+ if("best"in d)equipBest();
+ if("tog"in d){if(S.eq.includes(sel))S.eq=S.eq.filter(u=>u!==sel);else if(S.eq.length<slots())S.eq.push(sel);else toast("Tutti i posti sono pieni","#ff5a5a")}
+ if("del"in d&&S.pets.length>1){S.pets=S.pets.filter(p=>p.u!==sel);S.eq=S.eq.filter(u=>u!==sel);sel=null}
+ if("reb"in d&&spend(rebPrice())){S.reb++;S.bub=0;S.coins=0;S.wand=0;S.jar=0;equipBest();toast("RINASCITA! Ora x"+(S.reb+1)+" bolle! 🌀","#aa6eff")}
+ if(d.zone){const i=+d.zone;if(i<=S.maxZ){S.zone=i;closeS()}else if(i===S.maxZ+1&&spend(ZONES[i].p)){S.maxZ=i;S.zone=i;toast(ZONES[i].n+" è aperto! 🎉","#50d26e");closeS()}}
+ if("code"in d){const c=$("code").value.replace(/\s/g,"").toUpperCase(),r=CODES[c];let m="Questo codice non esiste 🤔";
+  if(r&&S.codes[c])m="Hai già usato questo codice";else if(r){S.codes[c]=1;if(r.c)S.coins+=r.c;if(r.pet){give(r.pet);showHatch(r.pet,"#ffd700")}m="Il codice funziona! 🎉"}hud();$("code").value="";$("codeRes").textContent=m;return}
+ hud();render()};
+// ----- gift -----
+let giftAt=performance.now()+60000;
+$("gift").onclick=()=>{if(performance.now()<giftAt)return toast("Il regalo non è ancora pronto ⏳");const r=Math.max(100,amount()*60);S.coins+=r;toast("Regalo: +"+short(r)+" 🪙 🎁","#50d26e");giftAt=performance.now()+60000;hud()};
+setInterval(()=>{const l=Math.ceil((giftAt-performance.now())/1000);$("giftT").textContent=l>0?Math.floor(l/60)+":"+String(l%60).padStart(2,"0"):"APRI!"},500);
+hud();setTimeout(()=>toast("Benvenuto! Tocca SOFFIA per fare le bolle 🫧","#50d26e"),400);
+}
+</script>
+</body>
+</html>
