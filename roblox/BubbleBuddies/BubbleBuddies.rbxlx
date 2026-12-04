@@ -1,0 +1,3676 @@
+<roblox xmlns:xmime="http://www.w3.org/2005/05/xmlmime" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://www.roblox.com/roblox.xsd" version="4">
+  <Item class="Workspace" referent="RBX00000001">
+    <Properties>
+      <string name="Name">Workspace</string>
+      <bool name="StreamingEnabled">false</bool>
+    </Properties>
+  </Item>
+  <Item class="ReplicatedStorage" referent="RBX00000007">
+    <Properties>
+      <string name="Name">ReplicatedStorage</string>
+    </Properties>
+    <Item class="Folder" referent="RBX00000002">
+      <Properties>
+        <string name="Name">Shared</string>
+      </Properties>
+      <Item class="ModuleScript" referent="RBX00000003">
+        <Properties>
+          <string name="Name">Config</string>
+          <ProtectedString name="Source"><![CDATA[--[[
+	Bubble Buddies - Config
+	Every number of the game lives here: change prices, pets, zones and codes
+	without touching the rest of the code.
+]]
+
+local Config = {}
+
+Config.GAME_NAME = "Bubble Buddies"
+Config.DATASTORE_NAME = "BubbleBuddies_Data_v1"
+Config.LEADERBOARD_STORE = "BubbleBuddies_Top_v1"
+
+-- Gameplay timing
+Config.BLOW_COOLDOWN = 0.18     -- min seconds between two blows (checked on the server)
+Config.AUTO_BLOW_INTERVAL = 0.4 -- auto-blow is free: no need for auto-clickers
+Config.GIFT_INTERVAL = 300      -- a free gift every 5 minutes of play
+Config.CHEST_COOLDOWN = 900     -- the sky chest at the top of the obby: every 15 minutes
+Config.COIN_RESPAWN = 15        -- floating coins come back after 15 seconds
+Config.COINS_PER_ZONE = 10
+
+-- Pets
+Config.MAX_PETS = 60
+Config.BASE_EQUIP = 3
+Config.MAX_EQUIP = 6
+
+-- World layout (zones are placed along -Z)
+Config.ZONE_SIZE = 220
+Config.ZONE_SPACING = 260
+
+-- Wands: bubbles per blow
+Config.Wands = {
+	{ name = "Bubble Stick",   power = 1,    price = 0,        color = Color3.fromRGB(255, 255, 255) },
+	{ name = "Twig Wand",      power = 3,    price = 40,       color = Color3.fromRGB(160, 110, 60) },
+	{ name = "Star Wand",      power = 8,    price = 250,      color = Color3.fromRGB(255, 220, 60) },
+	{ name = "Rainbow Wand",   power = 20,   price = 1200,     color = Color3.fromRGB(255, 120, 200) },
+	{ name = "Candy Wand",     power = 50,   price = 6000,     color = Color3.fromRGB(255, 90, 140) },
+	{ name = "Cloud Wand",     power = 130,  price = 30000,    color = Color3.fromRGB(200, 230, 255) },
+	{ name = "Dragon Wand",    power = 350,  price = 150000,   color = Color3.fromRGB(230, 70, 50) },
+	{ name = "Unicorn Wand",   power = 900,  price = 800000,   color = Color3.fromRGB(220, 160, 255) },
+	{ name = "Galaxy Wand",    power = 2500, price = 4000000,  color = Color3.fromRGB(90, 60, 200) },
+	{ name = "Cosmic Wand",    power = 7000, price = 20000000, color = Color3.fromRGB(40, 255, 220) },
+}
+
+-- Jars: how many bubbles you can carry before selling
+Config.Bottles = {
+	{ name = "Tiny Jar",      capacity = 25,       price = 0 },
+	{ name = "Glass Jar",     capacity = 100,      price = 75 },
+	{ name = "Big Bottle",    capacity = 400,      price = 400 },
+	{ name = "Bubble Barrel", capacity = 1500,     price = 2000 },
+	{ name = "Candy Tank",    capacity = 6000,     price = 9000 },
+	{ name = "Cloud Sack",    capacity = 25000,    price = 40000 },
+	{ name = "Mega Tank",     capacity = 100000,   price = 180000 },
+	{ name = "Giga Dome",     capacity = 500000,   price = 900000 },
+	{ name = "Star Vault",    capacity = 2500000,  price = 5000000 },
+	{ name = "Black Hole",    capacity = 10000000, price = 25000000 },
+}
+
+Config.Rarities = {
+	Common    = { order = 1, color = Color3.fromRGB(200, 200, 200) },
+	Uncommon  = { order = 2, color = Color3.fromRGB(90, 220, 90) },
+	Rare      = { order = 3, color = Color3.fromRGB(70, 150, 255) },
+	Epic      = { order = 4, color = Color3.fromRGB(190, 80, 255) },
+	Legendary = { order = 5, color = Color3.fromRGB(255, 190, 30) },
+	Mythic    = { order = 6, color = Color3.fromRGB(255, 60, 120) },
+}
+
+-- Pets: boost = added to your bubble multiplier while equipped
+-- ears: "cat", "dog", "bunny", "horn", "antenna", "wings", "none"
+Config.Pets = {
+	-- Sunny Meadow
+	Kitty        = { name = "Kitty",         rarity = "Common",    boost = 0.2,  color = Color3.fromRGB(255, 170, 80),  ears = "cat" },
+	Puppy        = { name = "Puppy",         rarity = "Common",    boost = 0.3,  color = Color3.fromRGB(190, 140, 90),  ears = "dog" },
+	Bunny        = { name = "Bunny",         rarity = "Uncommon",  boost = 0.6,  color = Color3.fromRGB(250, 250, 250), ears = "bunny" },
+	Fox          = { name = "Fox",           rarity = "Rare",      boost = 1.2,  color = Color3.fromRGB(240, 110, 40),  ears = "cat" },
+	Panda        = { name = "Panda",         rarity = "Epic",      boost = 2.5,  color = Color3.fromRGB(240, 240, 240), ears = "dog", eyeColor = Color3.fromRGB(20, 20, 20) },
+	GoldUnicorn  = { name = "Golden Unicorn",rarity = "Legendary", boost = 8,    color = Color3.fromRGB(255, 215, 0),   ears = "horn", sparkle = true },
+	-- Candy Land
+	GummyBear    = { name = "Gummy Bear",    rarity = "Common",    boost = 2,    color = Color3.fromRGB(255, 80, 80),   ears = "dog" },
+	CupcakeCat   = { name = "Cupcake Cat",   rarity = "Uncommon",  boost = 3.5,  color = Color3.fromRGB(255, 180, 220), ears = "cat" },
+	LolliDog     = { name = "Lolli Dog",     rarity = "Rare",      boost = 6,    color = Color3.fromRGB(120, 220, 255), ears = "dog" },
+	CandyDragon  = { name = "Candy Dragon",  rarity = "Epic",      boost = 14,   color = Color3.fromRGB(255, 120, 200), ears = "wings" },
+	CottonUnicorn= { name = "Cotton Unicorn",rarity = "Legendary", boost = 40,   color = Color3.fromRGB(255, 200, 250), ears = "horn", sparkle = true },
+	-- Cloud Kingdom
+	CloudPuppy   = { name = "Cloud Puppy",   rarity = "Common",    boost = 12,   color = Color3.fromRGB(235, 245, 255), ears = "dog" },
+	SkyOwl       = { name = "Sky Owl",       rarity = "Uncommon",  boost = 20,   color = Color3.fromRGB(150, 190, 255), ears = "wings" },
+	RainbowFox   = { name = "Rainbow Fox",   rarity = "Rare",      boost = 38,   color = Color3.fromRGB(255, 140, 90),  ears = "cat", rainbow = true },
+	AngelCat     = { name = "Angel Cat",     rarity = "Epic",      boost = 90,   color = Color3.fromRGB(255, 255, 230), ears = "wings" },
+	StormDragon  = { name = "Storm Dragon",  rarity = "Legendary", boost = 260,  color = Color3.fromRGB(80, 90, 200),   ears = "wings", sparkle = true },
+	-- Space Station
+	AlienBlob    = { name = "Alien Blob",    rarity = "Common",    boost = 110,  color = Color3.fromRGB(120, 255, 120), ears = "antenna" },
+	RoboDog      = { name = "Robo Dog",      rarity = "Uncommon",  boost = 180,  color = Color3.fromRGB(170, 180, 190), ears = "antenna" },
+	StarBunny    = { name = "Star Bunny",    rarity = "Rare",      boost = 350,  color = Color3.fromRGB(255, 240, 120), ears = "bunny" },
+	CometPhoenix = { name = "Comet Phoenix", rarity = "Epic",      boost = 900,  color = Color3.fromRGB(255, 100, 40),  ears = "wings" },
+	GalaxyDragon = { name = "Galaxy Dragon", rarity = "Legendary", boost = 3000, color = Color3.fromRGB(110, 60, 220),  ears = "wings", sparkle = true },
+	-- Secret (from codes only)
+	BubbleKing   = { name = "Bubble King",   rarity = "Mythic",    boost = 15,   color = Color3.fromRGB(130, 220, 255), ears = "horn", sparkle = true, rainbow = true },
+}
+
+-- Eggs: one per zone, chances are in percent and always shown to players
+Config.Eggs = {
+	{ zone = 1, name = "Meadow Egg", price = 50,      color = Color3.fromRGB(140, 220, 110),
+		pets = { { "Kitty", 50 }, { "Puppy", 30 }, { "Bunny", 14 }, { "Fox", 5 }, { "Panda", 0.9 }, { "GoldUnicorn", 0.1 } } },
+	{ zone = 2, name = "Candy Egg",  price = 1500,    color = Color3.fromRGB(255, 150, 210),
+		pets = { { "GummyBear", 50 }, { "CupcakeCat", 32 }, { "LolliDog", 13 }, { "CandyDragon", 4.9 }, { "CottonUnicorn", 0.1 } } },
+	{ zone = 3, name = "Cloud Egg",  price = 40000,   color = Color3.fromRGB(220, 235, 255),
+		pets = { { "CloudPuppy", 50 }, { "SkyOwl", 32 }, { "RainbowFox", 13 }, { "AngelCat", 4.9 }, { "StormDragon", 0.1 } } },
+	{ zone = 4, name = "Space Egg",  price = 1500000, color = Color3.fromRGB(120, 80, 220),
+		pets = { { "AlienBlob", 50 }, { "RoboDog", 32 }, { "StarBunny", 13 }, { "CometPhoenix", 4.9 }, { "GalaxyDragon", 0.1 } } },
+}
+
+-- Zones: standing in a zone multiplies every blow
+Config.Zones = {
+	{ name = "Sunny Meadow",  mult = 1,  price = 0,       ground = Color3.fromRGB(110, 200, 70),  accent = Color3.fromRGB(255, 230, 90) },
+	{ name = "Candy Land",    mult = 3,  price = 2500,    ground = Color3.fromRGB(255, 175, 215), accent = Color3.fromRGB(255, 90, 150) },
+	{ name = "Cloud Kingdom", mult = 8,  price = 75000,   ground = Color3.fromRGB(240, 246, 255), accent = Color3.fromRGB(150, 200, 255) },
+	{ name = "Space Station", mult = 25, price = 2500000, ground = Color3.fromRGB(60, 40, 110),    accent = Color3.fromRGB(80, 255, 230) },
+}
+
+-- Rebirth: start over (keep pets and zones) for a permanent multiplier
+Config.REBIRTH_BASE_PRICE = 150000
+Config.REBIRTH_PRICE_GROWTH = 3
+
+-- Codes: share them on social media / Discord / in the game description.
+-- Keys must be UPPERCASE.
+Config.Codes = {
+	BUBBLES   = { coins = 250 },
+	POP       = { coins = 500 },
+	FRIENDS   = { coins = 1000 },
+	BUBBLEKING= { pet = "BubbleKing" },
+}
+
+-- Daily reward: coins * day of streak (max 7) * (1 + rebirths)
+Config.DAILY_BASE = 100
+
+-- Optional sounds (leave "" to disable). These are sounds that ship with Roblox.
+Config.Sounds = {
+	Blow = "rbxasset://sounds/electronicpingshort.wav",
+	Click = "rbxasset://sounds/button.wav",
+}
+
+return Config
+]]></ProtectedString>
+        </Properties>
+      </Item>
+      <Item class="ModuleScript" referent="RBX00000004">
+        <Properties>
+          <string name="Name">Formulas</string>
+          <ProtectedString name="Source"><![CDATA[--[[
+	Bubble Buddies - Formulas
+	Shared by server (authoritative) and client (display only).
+]]
+
+local Config = require(script.Parent.Config)
+
+local Formulas = {}
+
+function Formulas.ZoneAt(position)
+	local index = math.floor((-position.Z + Config.ZONE_SPACING / 2) / Config.ZONE_SPACING) + 1
+	if index < 1 then
+		index = 1
+	elseif index > #Config.Zones then
+		index = #Config.Zones
+	end
+	return index
+end
+
+function Formulas.ZoneCenter(index)
+	return Vector3.new(0, 0, -(index - 1) * Config.ZONE_SPACING)
+end
+
+-- The zone that counts for the multiplier: where you stand, but only if unlocked
+function Formulas.EffectiveZone(data, position)
+	if not position then
+		return 1
+	end
+	return math.min(Formulas.ZoneAt(position), data.maxZone or 1)
+end
+
+function Formulas.FindPet(data, uid)
+	for i, pet in ipairs(data.pets) do
+		if pet.uid == uid then
+			return pet, i
+		end
+	end
+	return nil
+end
+
+function Formulas.IsEquipped(data, uid)
+	for _, equippedUid in ipairs(data.equipped) do
+		if equippedUid == uid then
+			return true
+		end
+	end
+	return false
+end
+
+function Formulas.PetBoost(data)
+	local total = 1
+	for _, uid in ipairs(data.equipped) do
+		local pet = Formulas.FindPet(data, uid)
+		if pet and Config.Pets[pet.id] then
+			total = total + Config.Pets[pet.id].boost
+		end
+	end
+	return total
+end
+
+function Formulas.RebirthMult(rebirths)
+	return 1 + rebirths
+end
+
+function Formulas.RebirthPrice(rebirths)
+	return math.floor(Config.REBIRTH_BASE_PRICE * Config.REBIRTH_PRICE_GROWTH ^ rebirths)
+end
+
+function Formulas.EquipSlots(data)
+	return math.min(Config.MAX_EQUIP, Config.BASE_EQUIP + math.floor(data.rebirths / 2))
+end
+
+function Formulas.Capacity(data)
+	local bottle = Config.Bottles[data.bottle] or Config.Bottles[1]
+	return bottle.capacity
+end
+
+function Formulas.Multiplier(data, zoneIndex)
+	local zone = Config.Zones[zoneIndex] or Config.Zones[1]
+	return Formulas.PetBoost(data) * zone.mult * Formulas.RebirthMult(data.rebirths)
+end
+
+function Formulas.BlowAmount(data, zoneIndex)
+	local wand = Config.Wands[data.wand] or Config.Wands[1]
+	return math.max(1, math.floor(wand.power * Formulas.Multiplier(data, zoneIndex)))
+end
+
+-- Sort helper: best pets first
+function Formulas.SortPets(pets)
+	local list = {}
+	for _, pet in ipairs(pets) do
+		table.insert(list, pet)
+	end
+	table.sort(list, function(a, b)
+		local pa, pb = Config.Pets[a.id], Config.Pets[b.id]
+		local ba = pa and pa.boost or 0
+		local bb = pb and pb.boost or 0
+		if ba == bb then
+			return a.uid < b.uid
+		end
+		return ba > bb
+	end)
+	return list
+end
+
+return Formulas
+]]></ProtectedString>
+        </Properties>
+      </Item>
+      <Item class="ModuleScript" referent="RBX00000005">
+        <Properties>
+          <string name="Name">Lang</string>
+          <ProtectedString name="Source"><![CDATA[--[[
+	Bubble Buddies - Lang
+	English for everyone, Italian for players whose Roblox language is Italian.
+	Add a language by copying the "en" table.
+]]
+
+local Util = require(script.Parent.Util)
+
+local Strings = {}
+
+Strings.en = {
+	-- HUD
+	blow = "BLOW!",
+	auto = "AUTO",
+	shop = "Shop",
+	pets = "Pets",
+	rebirth = "Rebirth",
+	codes = "Codes",
+	zones = "Zones",
+	gift = "Gift",
+	giftReady = "OPEN!",
+	multiplier = "x{n} bubbles",
+	-- Prompts
+	promptHatch = "Hatch",
+	promptShop = "Open Shop",
+	promptUnlock = "Unlock",
+	promptChest = "Open Chest",
+	promptRebirth = "Rebirth",
+	-- Notifications
+	welcome = "Welcome to Bubble Buddies! Tap BLOW to make bubbles 🫧",
+	welcomeBack = "Welcome back! 🫧",
+	full = "Your jar is full! Follow the arrow to SELL 💰",
+	sold = "+{n} 🪙",
+	notEnough = "You need {n} 🪙",
+	bought = "You got the {item}! ✨",
+	zoneUnlocked = "{zone} is open! 🎉",
+	unlockPrev = "Open {zone} first!",
+	zoneLocked = "This zone is locked 🔒",
+	invFull = "Your pet bag is full! Delete some pets 🐾",
+	slotsFull = "All pet slots are full ({n})",
+	rebirthDone = "REBIRTH! Now x{n} bubbles forever! 🌀",
+	codeOk = "Code worked! 🎉",
+	codeBad = "That code doesn't exist 🤔",
+	codeUsed = "You already used this code",
+	giftGot = "Gift: +{n} 🪙 🎁",
+	daily = "Day {d} reward: +{n} 🪙 📅",
+	chestGot = "Treasure! +{n} 🪙 🏆",
+	chestWait = "The chest is ready in {t} ⏳",
+	coinPick = "+{n} 🪙",
+	noSave = "Your progress can't be saved right now 😢",
+	announceHatch = "⭐ {player} hatched a {rarity} {pet}! ⭐",
+	announceRebirth = "🌀 {player} did a REBIRTH! (x{n}) 🌀",
+	newPet = "New pet: {pet}!",
+	deleted = "Pet deleted",
+	-- Windows
+	shopTitle = "🛒 Shop",
+	wands = "🪄 Wands",
+	jars = "🫙 Jars",
+	buy = "Buy",
+	owned = "✔",
+	power = "{n} per blow",
+	capacity = "Holds {n}",
+	petsTitle = "🐾 My Pets",
+	equipBest = "⭐ Equip Best",
+	equip = "Equip",
+	unequip = "Unequip",
+	delete = "Delete",
+	petsCount = "{n}/{max} pets",
+	slots = "Equipped {n}/{max}",
+	boost = "+{n}x",
+	rebirthTitle = "🌀 Rebirth",
+	rebirthDesc = "Start over and get x{n} bubbles FOREVER!\nYou keep your pets and zones.",
+	rebirthPrice = "Price: {n} 🪙",
+	rebirthBtn = "REBIRTH!",
+	codesTitle = "🎟️ Codes",
+	codesHint = "Type a code here",
+	redeem = "Use",
+	zonesTitle = "🗺️ Zones",
+	teleport = "Go!",
+	locked = "🔒 {n} 🪙",
+	tapToClose = "Tap to continue",
+	chances = "Chances",
+}
+
+Strings.it = {
+	blow = "SOFFIA!",
+	auto = "AUTO",
+	shop = "Negozio",
+	pets = "Animali",
+	rebirth = "Rinascita",
+	codes = "Codici",
+	zones = "Mondi",
+	gift = "Regalo",
+	giftReady = "APRI!",
+	multiplier = "x{n} bolle",
+	promptHatch = "Schiudi",
+	promptShop = "Apri Negozio",
+	promptUnlock = "Sblocca",
+	promptChest = "Apri Forziere",
+	promptRebirth = "Rinascita",
+	welcome = "Benvenuto in Bubble Buddies! Tocca SOFFIA per fare le bolle 🫧",
+	welcomeBack = "Bentornato! 🫧",
+	full = "Il barattolo è pieno! Segui la freccia per VENDERE 💰",
+	sold = "+{n} 🪙",
+	notEnough = "Ti servono {n} 🪙",
+	bought = "Hai preso: {item}! ✨",
+	zoneUnlocked = "{zone} è aperto! 🎉",
+	unlockPrev = "Prima apri {zone}!",
+	zoneLocked = "Questo mondo è chiuso 🔒",
+	invFull = "La borsa degli animali è piena! Eliminane qualcuno 🐾",
+	slotsFull = "Tutti i posti sono pieni ({n})",
+	rebirthDone = "RINASCITA! Ora x{n} bolle per sempre! 🌀",
+	codeOk = "Il codice funziona! 🎉",
+	codeBad = "Questo codice non esiste 🤔",
+	codeUsed = "Hai già usato questo codice",
+	giftGot = "Regalo: +{n} 🪙 🎁",
+	daily = "Premio del giorno {d}: +{n} 🪙 📅",
+	chestGot = "Tesoro! +{n} 🪙 🏆",
+	chestWait = "Il forziere sarà pronto tra {t} ⏳",
+	coinPick = "+{n} 🪙",
+	noSave = "Ora non possiamo salvare i tuoi progressi 😢",
+	announceHatch = "⭐ {player} ha trovato {pet} ({rarity})! ⭐",
+	announceRebirth = "🌀 {player} è RINATO! (x{n}) 🌀",
+	newPet = "Nuovo animale: {pet}!",
+	deleted = "Animale eliminato",
+	shopTitle = "🛒 Negozio",
+	wands = "🪄 Bacchette",
+	jars = "🫙 Barattoli",
+	buy = "Compra",
+	owned = "✔",
+	power = "{n} a soffio",
+	capacity = "Contiene {n}",
+	petsTitle = "🐾 I miei Animali",
+	equipBest = "⭐ Metti i Migliori",
+	equip = "Usa",
+	unequip = "Togli",
+	delete = "Elimina",
+	petsCount = "{n}/{max} animali",
+	slots = "In uso {n}/{max}",
+	boost = "+{n}x",
+	rebirthTitle = "🌀 Rinascita",
+	rebirthDesc = "Ricomincia e ottieni x{n} bolle PER SEMPRE!\nTieni animali e mondi.",
+	rebirthPrice = "Prezzo: {n} 🪙",
+	rebirthBtn = "RINASCI!",
+	codesTitle = "🎟️ Codici",
+	codesHint = "Scrivi un codice",
+	redeem = "Usa",
+	zonesTitle = "🗺️ Mondi",
+	teleport = "Vai!",
+	locked = "🔒 {n} 🪙",
+	tapToClose = "Tocca per continuare",
+	chances = "Probabilità",
+}
+
+local Lang = {}
+
+function Lang.For(localeId)
+	local code = string.lower(string.sub(localeId or "en", 1, 2))
+	local strings = Strings[code] or Strings.en
+	return function(key, params)
+		local text = strings[key] or Strings.en[key] or key
+		return Util.Format(text, params)
+	end
+end
+
+return Lang
+]]></ProtectedString>
+        </Properties>
+      </Item>
+      <Item class="ModuleScript" referent="RBX00000006">
+        <Properties>
+          <string name="Name">Util</string>
+          <ProtectedString name="Source"><![CDATA[--[[
+	Bubble Buddies - Util
+]]
+
+local Util = {}
+
+local SUFFIXES = { "", "K", "M", "B", "T", "Qa", "Qi", "Sx", "Sp", "Oc", "No", "Dc" }
+
+-- 1234 -> "1.23K", 5600000 -> "5.6M"
+function Util.Short(n)
+	n = tonumber(n) or 0
+	local negative = n < 0
+	n = math.abs(n)
+	local index = 1
+	while n >= 1000 and index < #SUFFIXES do
+		n = n / 1000
+		index = index + 1
+	end
+	local text
+	if index == 1 then
+		text = tostring(math.floor(n))
+	elseif n >= 100 then
+		text = string.format("%d", math.floor(n))
+	elseif n >= 10 then
+		text = string.format("%.1f", math.floor(n * 10) / 10)
+	else
+		text = string.format("%.2f", math.floor(n * 100) / 100)
+	end
+	if text:find("%.") then
+		text = text:gsub("0+$", "")
+		text = text:gsub("%.$", "")
+	end
+	return (negative and "-" or "") .. text .. SUFFIXES[index]
+end
+
+-- 125 -> "2:05"
+function Util.Time(seconds)
+	seconds = math.max(0, math.floor(seconds))
+	local minutes = math.floor(seconds / 60)
+	return string.format("%d:%02d", minutes, seconds % 60)
+end
+
+-- "Hi {name}!" with { name = "Bob" } -> "Hi Bob!"
+function Util.Format(text, params)
+	if not params then
+		return text
+	end
+	return (text:gsub("{(%w+)}", function(key)
+		local value = params[key]
+		if value == nil then
+			return "{" .. key .. "}"
+		end
+		return tostring(value)
+	end))
+end
+
+return Util
+]]></ProtectedString>
+        </Properties>
+      </Item>
+    </Item>
+  </Item>
+  <Item class="ServerScriptService" referent="RBX0000000E">
+    <Properties>
+      <string name="Name">ServerScriptService</string>
+    </Properties>
+    <Item class="Folder" referent="RBX00000008">
+      <Properties>
+        <string name="Name">Server</string>
+      </Properties>
+      <Item class="ModuleScript" referent="RBX00000009">
+        <Properties>
+          <string name="Name">DataService</string>
+          <ProtectedString name="Source"><![CDATA[--[[
+	Bubble Buddies - DataService
+	Loads and saves each player's progress with DataStores.
+	If a load fails we never overwrite the saved data (noSave mode).
+]]
+
+local DataStoreService = game:GetService("DataStoreService")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+
+local Config = require(ReplicatedStorage.Shared.Config)
+
+local DataService = {}
+
+local profiles = {} -- [player] = { data = table, noSave = bool }
+
+local store = nil
+do
+	local ok, err = pcall(function()
+		store = DataStoreService:GetDataStore(Config.DATASTORE_NAME)
+	end)
+	if not ok then
+		warn("[BubbleBuddies] DataStore not available: " .. tostring(err))
+	end
+end
+
+local function defaultData()
+	return {
+		coins = 0,
+		bubbles = 0,
+		totalBubbles = 0,
+		wand = 1,
+		bottle = 1,
+		rebirths = 0,
+		maxZone = 1,
+		pets = { { uid = 1, id = "Kitty" } }, -- a free starter pet
+		equipped = { 1 },
+		nextUid = 2,
+		codes = {},
+		lastDaily = 0,
+		dailyStreak = 0,
+		lastChest = 0,
+	}
+end
+
+local function reconcile(data)
+	local defaults = defaultData()
+	for key, value in pairs(defaults) do
+		if data[key] == nil then
+			data[key] = value
+		end
+	end
+	-- Remove pets that no longer exist in Config
+	local cleaned = {}
+	for _, pet in ipairs(data.pets) do
+		if Config.Pets[pet.id] then
+			table.insert(cleaned, pet)
+		end
+	end
+	data.pets = cleaned
+	local owned = {}
+	for _, pet in ipairs(cleaned) do
+		owned[pet.uid] = true
+	end
+	local equipped = {}
+	for _, uid in ipairs(data.equipped) do
+		if owned[uid] then
+			table.insert(equipped, uid)
+		end
+	end
+	data.equipped = equipped
+	return data
+end
+
+local function key(player)
+	return "player_" .. player.UserId
+end
+
+function DataService.Load(player)
+	local data, noSave = nil, false
+	if store then
+		local success = false
+		for attempt = 1, 3 do
+			local ok, result = pcall(function()
+				return store:GetAsync(key(player))
+			end)
+			if ok then
+				success = true
+				data = result
+				break
+			end
+			warn("[BubbleBuddies] Load attempt " .. attempt .. " failed: " .. tostring(result))
+			task.wait(1.5)
+		end
+		if not success then
+			noSave = true
+		end
+	else
+		noSave = true
+	end
+
+	local isNew = data == nil
+	if type(data) ~= "table" then
+		data = defaultData()
+	end
+	data = reconcile(data)
+
+	profiles[player] = { data = data, noSave = noSave }
+	return data, isNew, noSave
+end
+
+function DataService.Get(player)
+	local profile = profiles[player]
+	return profile and profile.data
+end
+
+function DataService.Save(player)
+	local profile = profiles[player]
+	if not profile or profile.noSave or not store then
+		return
+	end
+	for attempt = 1, 3 do
+		local ok, err = pcall(function()
+			store:UpdateAsync(key(player), function()
+				return profile.data
+			end)
+		end)
+		if ok then
+			return
+		end
+		warn("[BubbleBuddies] Save attempt " .. attempt .. " failed: " .. tostring(err))
+		task.wait(1)
+	end
+end
+
+function DataService.Release(player)
+	DataService.Save(player)
+	profiles[player] = nil
+end
+
+function DataService.SaveAll()
+	local pending = 0
+	for player in pairs(profiles) do
+		pending = pending + 1
+		task.spawn(function()
+			DataService.Save(player)
+			pending = pending - 1
+		end)
+	end
+	local started = os.clock()
+	while pending > 0 and os.clock() - started < 25 do
+		task.wait(0.1)
+	end
+end
+
+function DataService.AllPlayers()
+	local list = {}
+	for player in pairs(profiles) do
+		table.insert(list, player)
+	end
+	return list
+end
+
+return DataService
+]]></ProtectedString>
+        </Properties>
+      </Item>
+      <Item class="ModuleScript" referent="RBX0000000A">
+        <Properties>
+          <string name="Name">Leaderboard</string>
+          <ProtectedString name="Source"><![CDATA[--[[
+	Bubble Buddies - Leaderboard
+	A global "Top 10" board (OrderedDataStore) + in-game leaderstats.
+]]
+
+local DataStoreService = game:GetService("DataStoreService")
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+
+local Config = require(ReplicatedStorage.Shared.Config)
+local Util = require(ReplicatedStorage.Shared.Util)
+
+local Leaderboard = {}
+
+local ordered = nil
+pcall(function()
+	ordered = DataStoreService:GetOrderedDataStore(Config.LEADERBOARD_STORE)
+end)
+
+local nameCache = {}
+
+local function nameOf(userId)
+	if nameCache[userId] then
+		return nameCache[userId]
+	end
+	local ok, name = pcall(function()
+		return Players:GetNameFromUserIdAsync(userId)
+	end)
+	if ok and name then
+		nameCache[userId] = name
+		return name
+	end
+	return "???"
+end
+
+function Leaderboard.SetupStats(player, data)
+	local stats = Instance.new("Folder")
+	stats.Name = "leaderstats"
+	local bubbles = Instance.new("StringValue")
+	bubbles.Name = "🫧 Bubbles"
+	bubbles.Value = Util.Short(data.totalBubbles)
+	bubbles.Parent = stats
+	local rebirths = Instance.new("IntValue")
+	rebirths.Name = "🌀 Rebirths"
+	rebirths.Value = data.rebirths
+	rebirths.Parent = stats
+	stats.Parent = player
+end
+
+function Leaderboard.UpdateStats(player, data)
+	local stats = player:FindFirstChild("leaderstats")
+	if not stats then
+		return
+	end
+	local bubbles = stats:FindFirstChild("🫧 Bubbles")
+	local rebirths = stats:FindFirstChild("🌀 Rebirths")
+	if bubbles then
+		bubbles.Value = Util.Short(data.totalBubbles)
+	end
+	if rebirths then
+		rebirths.Value = data.rebirths
+	end
+end
+
+function Leaderboard.Submit(player, data)
+	if not ordered then
+		return
+	end
+	-- OrderedDataStore only stores integers: store a compact log-scale score
+	-- so huge numbers still sort correctly.
+	local score = math.floor(math.log10(math.max(1, data.totalBubbles)) * 1000000)
+	pcall(function()
+		ordered:SetAsync("u" .. player.UserId, score)
+	end)
+end
+
+local function scoreToBubbles(score)
+	return 10 ^ (score / 1000000)
+end
+
+function Leaderboard.Refresh(rows)
+	if not ordered or #rows == 0 then
+		return
+	end
+	local ok, page = pcall(function()
+		return ordered:GetSortedAsync(false, 10):GetCurrentPage()
+	end)
+	if not ok then
+		return
+	end
+	for i = 1, 10 do
+		local row = rows[i]
+		if row then
+			local entry = page[i]
+			if entry then
+				local userId = tonumber(string.sub(entry.key, 2))
+				row.Text = string.format("%d.  %s  —  🫧 %s", i, nameOf(userId), Util.Short(scoreToBubbles(entry.value)))
+			else
+				row.Text = i .. ".  ..."
+			end
+		end
+	end
+end
+
+return Leaderboard
+]]></ProtectedString>
+        </Properties>
+      </Item>
+      <Item class="Script" referent="RBX0000000B">
+        <Properties>
+          <string name="Name">Main</string>
+          <ProtectedString name="Source"><![CDATA[--[[
+	Bubble Buddies - Server
+	All game rules run here: the client only asks, the server decides.
+]]
+
+local Players = game:GetService("Players")
+local ProximityPromptService = game:GetService("ProximityPromptService")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+
+local Shared = ReplicatedStorage:WaitForChild("Shared")
+local Config = require(Shared.Config)
+local Formulas = require(Shared.Formulas)
+
+local DataService = require(script.Parent.DataService)
+local Leaderboard = require(script.Parent.Leaderboard)
+local PetService = require(script.Parent.PetService)
+local WorldBuilder = require(script.Parent.WorldBuilder)
+
+------------------------------------------------------------------------
+-- Remotes
+------------------------------------------------------------------------
+
+local remotesFolder = Instance.new("Folder")
+remotesFolder.Name = "Remotes"
+
+local function remoteEvent(name)
+	local r = Instance.new("RemoteEvent")
+	r.Name = name
+	r.Parent = remotesFolder
+	return r
+end
+
+local Remotes = {
+	Blow = remoteEvent("Blow"),
+	BuyWand = remoteEvent("BuyWand"),
+	BuyBottle = remoteEvent("BuyBottle"),
+	EquipPet = remoteEvent("EquipPet"),
+	UnequipPet = remoteEvent("UnequipPet"),
+	EquipBest = remoteEvent("EquipBest"),
+	DeletePet = remoteEvent("DeletePet"),
+	Rebirth = remoteEvent("Rebirth"),
+	Teleport = remoteEvent("Teleport"),
+	UnlockZone = remoteEvent("UnlockZone"),
+	ClaimGift = remoteEvent("ClaimGift"),
+	-- server -> client
+	Data = remoteEvent("Data"),
+	Stats = remoteEvent("Stats"),
+	Notify = remoteEvent("Notify"),
+	Announce = remoteEvent("Announce"),
+	HatchResult = remoteEvent("HatchResult"),
+}
+local RedeemCode = Instance.new("RemoteFunction")
+RedeemCode.Name = "RedeemCode"
+RedeemCode.Parent = remotesFolder
+
+------------------------------------------------------------------------
+-- World
+------------------------------------------------------------------------
+
+local world = WorldBuilder.Build()
+remotesFolder.Parent = ReplicatedStorage -- clients wait for this: the world is ready
+
+------------------------------------------------------------------------
+-- Helpers
+------------------------------------------------------------------------
+
+local session = {} -- [player] = { joined, giftsClaimed, lastBlow, lastFullNotice }
+
+local function now()
+	return os.time()
+end
+
+local function rootOf(player)
+	local character = player.Character
+	return character and character:FindFirstChild("HumanoidRootPart")
+end
+
+local function currentZone(player, data)
+	local root = rootOf(player)
+	return Formulas.EffectiveZone(data, root and root.Position)
+end
+
+local function notify(player, key, params, kind)
+	Remotes.Notify:FireClient(player, key, params, kind or "info")
+end
+
+local function pushData(player)
+	local data = DataService.Get(player)
+	local s = session[player]
+	if not data or not s then
+		return
+	end
+	Remotes.Data:FireClient(player, data, {
+		giftReadyAt = s.joined + (s.giftsClaimed + 1) * Config.GIFT_INTERVAL,
+		serverTime = now(),
+	})
+	Leaderboard.UpdateStats(player, data)
+end
+
+local function pushStats(player)
+	local data = DataService.Get(player)
+	if not data then
+		return
+	end
+	Remotes.Stats:FireClient(player, data.coins, data.bubbles, data.totalBubbles)
+end
+
+local function spend(player, data, price)
+	if data.coins < price then
+		notify(player, "notEnough", { n = price }, "error")
+		return false
+	end
+	data.coins = data.coins - price
+	return true
+end
+
+-- A reward that grows with the player so it always feels good
+local function scaledReward(player, data, blows, minimum)
+	return math.max(minimum, math.floor(Formulas.BlowAmount(data, currentZone(player, data)) * blows))
+end
+
+local function equipBest(data)
+	local slots = Formulas.EquipSlots(data)
+	local sorted = Formulas.SortPets(data.pets)
+	data.equipped = {}
+	for i = 1, math.min(slots, #sorted) do
+		table.insert(data.equipped, sorted[i].uid)
+	end
+end
+
+local function givePet(player, data, petId)
+	local uid = data.nextUid
+	data.nextUid = data.nextUid + 1
+	table.insert(data.pets, { uid = uid, id = petId })
+	-- Kids should not have to manage pets: auto-equip if it's an upgrade
+	local before = Formulas.PetBoost(data)
+	local previous = data.equipped
+	equipBest(data)
+	if Formulas.PetBoost(data) < before then
+		data.equipped = previous
+	end
+	PetService.Refresh(player, data)
+	return uid
+end
+
+------------------------------------------------------------------------
+-- Actions
+------------------------------------------------------------------------
+
+local function sell(player)
+	local data = DataService.Get(player)
+	if not data or data.bubbles <= 0 then
+		return
+	end
+	local earned = data.bubbles
+	data.coins = data.coins + earned
+	data.bubbles = 0
+	notify(player, "sold", { n = earned }, "coins")
+	pushStats(player)
+end
+
+local function hatch(player, zoneIndex)
+	local data = DataService.Get(player)
+	local egg = nil
+	for _, e in ipairs(Config.Eggs) do
+		if e.zone == zoneIndex then
+			egg = e
+		end
+	end
+	if not data or not egg then
+		return
+	end
+	if data.maxZone < egg.zone then
+		notify(player, "zoneLocked", nil, "error")
+		return
+	end
+	if #data.pets >= Config.MAX_PETS then
+		notify(player, "invFull", nil, "error")
+		return
+	end
+	if not spend(player, data, egg.price) then
+		return
+	end
+
+	local total = 0
+	for _, entry in ipairs(egg.pets) do
+		total = total + entry[2]
+	end
+	local roll = Random.new():NextNumber(0, total)
+	local petId = egg.pets[1][1]
+	for _, entry in ipairs(egg.pets) do
+		roll = roll - entry[2]
+		if roll <= 0 then
+			petId = entry[1]
+			break
+		end
+	end
+
+	givePet(player, data, petId)
+	Remotes.HatchResult:FireClient(player, petId, egg.zone)
+	pushData(player)
+
+	local rarity = Config.Pets[petId].rarity
+	if Config.Rarities[rarity].order >= Config.Rarities.Legendary.order then
+		Remotes.Announce:FireAllClients("announceHatch", {
+			player = player.DisplayName,
+			pet = Config.Pets[petId].name,
+			rarity = rarity,
+		})
+	end
+end
+
+local function unlockZone(player, zoneIndex)
+	local data = DataService.Get(player)
+	local zone = Config.Zones[zoneIndex]
+	if not data or not zone or zoneIndex <= data.maxZone then
+		return
+	end
+	if zoneIndex > data.maxZone + 1 then
+		notify(player, "unlockPrev", { zone = Config.Zones[data.maxZone + 1].name }, "error")
+		return
+	end
+	if not spend(player, data, zone.price) then
+		return
+	end
+	data.maxZone = zoneIndex
+	notify(player, "zoneUnlocked", { zone = zone.name }, "success")
+	pushData(player)
+end
+
+local function openChest(player)
+	local data = DataService.Get(player)
+	if not data then
+		return
+	end
+	local waitLeft = data.lastChest + Config.CHEST_COOLDOWN - now()
+	if waitLeft > 0 then
+		notify(player, "chestWait", { t = string.format("%d:%02d", math.floor(waitLeft / 60), waitLeft % 60) }, "error")
+		return
+	end
+	local reward = scaledReward(player, data, 150, 500)
+	data.coins = data.coins + reward
+	data.lastChest = now()
+	notify(player, "chestGot", { n = reward }, "success")
+	pushData(player)
+end
+
+ProximityPromptService.PromptTriggered:Connect(function(prompt, player)
+	local action = prompt:GetAttribute("Action")
+	local arg = prompt:GetAttribute("Arg")
+	if action == "Hatch" then
+		hatch(player, arg)
+	elseif action == "Unlock" then
+		unlockZone(player, arg)
+	elseif action == "Chest" then
+		openChest(player)
+	end
+	-- "Shop" and "Rebirth" just open windows: handled by the client
+end)
+
+------------------------------------------------------------------------
+-- Remote handlers (never trust the client: check every argument)
+------------------------------------------------------------------------
+
+Remotes.Blow.OnServerEvent:Connect(function(player)
+	local data = DataService.Get(player)
+	local s = session[player]
+	if not data or not s then
+		return
+	end
+	local t = os.clock()
+	if t - s.lastBlow < Config.BLOW_COOLDOWN * 0.8 then
+		return
+	end
+	s.lastBlow = t
+
+	local capacity = Formulas.Capacity(data)
+	if data.bubbles >= capacity then
+		if t - s.lastFullNotice > 4 then
+			s.lastFullNotice = t
+			notify(player, "full", nil, "full")
+		end
+		return
+	end
+	local amount = math.min(capacity - data.bubbles, Formulas.BlowAmount(data, currentZone(player, data)))
+	data.bubbles = data.bubbles + amount
+	data.totalBubbles = data.totalBubbles + amount
+	pushStats(player)
+end)
+
+Remotes.BuyWand.OnServerEvent:Connect(function(player, index)
+	local data = DataService.Get(player)
+	if not data or type(index) ~= "number" then
+		return
+	end
+	local wand = Config.Wands[index]
+	if not wand or index ~= data.wand + 1 then
+		return
+	end
+	if spend(player, data, wand.price) then
+		data.wand = index
+		notify(player, "bought", { item = wand.name }, "success")
+		pushData(player)
+	end
+end)
+
+Remotes.BuyBottle.OnServerEvent:Connect(function(player, index)
+	local data = DataService.Get(player)
+	if not data or type(index) ~= "number" then
+		return
+	end
+	local bottle = Config.Bottles[index]
+	if not bottle or index ~= data.bottle + 1 then
+		return
+	end
+	if spend(player, data, bottle.price) then
+		data.bottle = index
+		notify(player, "bought", { item = bottle.name }, "success")
+		pushData(player)
+	end
+end)
+
+Remotes.EquipPet.OnServerEvent:Connect(function(player, uid)
+	local data = DataService.Get(player)
+	if not data or type(uid) ~= "number" or not Formulas.FindPet(data, uid) or Formulas.IsEquipped(data, uid) then
+		return
+	end
+	local slots = Formulas.EquipSlots(data)
+	if #data.equipped >= slots then
+		notify(player, "slotsFull", { n = slots }, "error")
+		return
+	end
+	table.insert(data.equipped, uid)
+	PetService.Refresh(player, data)
+	pushData(player)
+end)
+
+Remotes.UnequipPet.OnServerEvent:Connect(function(player, uid)
+	local data = DataService.Get(player)
+	if not data or type(uid) ~= "number" then
+		return
+	end
+	for i, equippedUid in ipairs(data.equipped) do
+		if equippedUid == uid then
+			table.remove(data.equipped, i)
+			break
+		end
+	end
+	PetService.Refresh(player, data)
+	pushData(player)
+end)
+
+Remotes.EquipBest.OnServerEvent:Connect(function(player)
+	local data = DataService.Get(player)
+	if not data then
+		return
+	end
+	equipBest(data)
+	PetService.Refresh(player, data)
+	pushData(player)
+end)
+
+Remotes.DeletePet.OnServerEvent:Connect(function(player, uid)
+	local data = DataService.Get(player)
+	if not data or type(uid) ~= "number" then
+		return
+	end
+	local _, index = Formulas.FindPet(data, uid)
+	if not index or #data.pets <= 1 then
+		return -- always keep at least one buddy
+	end
+	table.remove(data.pets, index)
+	for i, equippedUid in ipairs(data.equipped) do
+		if equippedUid == uid then
+			table.remove(data.equipped, i)
+			break
+		end
+	end
+	PetService.Refresh(player, data)
+	notify(player, "deleted", nil, "info")
+	pushData(player)
+end)
+
+Remotes.Rebirth.OnServerEvent:Connect(function(player)
+	local data = DataService.Get(player)
+	if not data then
+		return
+	end
+	if spend(player, data, Formulas.RebirthPrice(data.rebirths)) then
+		data.rebirths = data.rebirths + 1
+		data.coins = 0
+		data.bubbles = 0
+		data.wand = 1
+		data.bottle = 1
+		notify(player, "rebirthDone", { n = Formulas.RebirthMult(data.rebirths) }, "success")
+		equipBest(data) -- more slots may be available now
+		PetService.Refresh(player, data)
+		pushData(player)
+		Remotes.Announce:FireAllClients("announceRebirth", { player = player.DisplayName, n = Formulas.RebirthMult(data.rebirths) })
+	end
+end)
+
+Remotes.Teleport.OnServerEvent:Connect(function(player, zoneIndex)
+	local data = DataService.Get(player)
+	if not data or type(zoneIndex) ~= "number" then
+		return
+	end
+	if zoneIndex > data.maxZone or not world.zoneSpawns[zoneIndex] then
+		notify(player, "zoneLocked", nil, "error")
+		return
+	end
+	local character = player.Character
+	if character then
+		character:PivotTo(world.zoneSpawns[zoneIndex].CFrame + Vector3.new(0, 4, 0))
+	end
+end)
+
+Remotes.UnlockZone.OnServerEvent:Connect(function(player, zoneIndex)
+	if type(zoneIndex) == "number" then
+		unlockZone(player, zoneIndex)
+	end
+end)
+
+Remotes.ClaimGift.OnServerEvent:Connect(function(player)
+	local data = DataService.Get(player)
+	local s = session[player]
+	if not data or not s then
+		return
+	end
+	if now() < s.joined + (s.giftsClaimed + 1) * Config.GIFT_INTERVAL then
+		return
+	end
+	s.giftsClaimed = s.giftsClaimed + 1
+	local reward = scaledReward(player, data, 60, 100)
+	data.coins = data.coins + reward
+	notify(player, "giftGot", { n = reward }, "success")
+	pushData(player)
+end)
+
+RedeemCode.OnServerInvoke = function(player, code)
+	local data = DataService.Get(player)
+	if not data or type(code) ~= "string" or #code > 30 then
+		return false, "codeBad"
+	end
+	code = string.upper((code:gsub("%s", "")))
+	local reward = Config.Codes[code]
+	if not reward then
+		return false, "codeBad"
+	end
+	if data.codes[code] then
+		return false, "codeUsed"
+	end
+	if reward.pet and #data.pets >= Config.MAX_PETS then
+		return false, "invFull"
+	end
+	data.codes[code] = true
+	if reward.coins then
+		data.coins = data.coins + reward.coins
+	end
+	if reward.pet and Config.Pets[reward.pet] then
+		givePet(player, data, reward.pet)
+		Remotes.HatchResult:FireClient(player, reward.pet, 0)
+	end
+	pushData(player)
+	return true, "codeOk"
+end
+
+------------------------------------------------------------------------
+-- Sell pads and floating coins (touch)
+------------------------------------------------------------------------
+
+local function playerFromHit(hit)
+	local character = hit:FindFirstAncestorOfClass("Model")
+	return character and Players:GetPlayerFromCharacter(character)
+end
+
+for _, pad in ipairs(world.sellPads) do
+	pad.Touched:Connect(function(hit)
+		local player = playerFromHit(hit)
+		if player then
+			sell(player)
+		end
+	end)
+end
+
+for _, coin in ipairs(world.coins) do
+	coin.Touched:Connect(function(hit)
+		if coin.Transparency > 0.5 then
+			return
+		end
+		local player = playerFromHit(hit)
+		local data = player and DataService.Get(player)
+		if not data or data.maxZone < (coin:GetAttribute("Zone") or 1) then
+			return
+		end
+		coin.Transparency = 1
+		local reward = scaledReward(player, data, 8, 10)
+		data.coins = data.coins + reward
+		notify(player, "coinPick", { n = reward }, "coins")
+		pushStats(player)
+		task.delay(Config.COIN_RESPAWN, function()
+			coin.Transparency = 0
+		end)
+	end)
+end
+
+------------------------------------------------------------------------
+-- Players
+------------------------------------------------------------------------
+
+local function dailyReward(player, data)
+	local today = math.floor(now() / 86400)
+	if today <= data.lastDaily then
+		return
+	end
+	if today == data.lastDaily + 1 then
+		data.dailyStreak = data.dailyStreak + 1
+	else
+		data.dailyStreak = 1
+	end
+	data.lastDaily = today
+	local day = math.min(data.dailyStreak, 7)
+	local reward = Config.DAILY_BASE * day * (1 + data.rebirths)
+	data.coins = data.coins + reward
+	task.delay(4, function()
+		if player.Parent then
+			notify(player, "daily", { d = data.dailyStreak, n = reward }, "success")
+		end
+	end)
+end
+
+local function onPlayerAdded(player)
+	local data, isNew, noSave = DataService.Load(player)
+	if not player.Parent then
+		DataService.Release(player)
+		return
+	end
+	session[player] = { joined = now(), giftsClaimed = 0, lastBlow = 0, lastFullNotice = 0 }
+	Leaderboard.SetupStats(player, data)
+	dailyReward(player, data)
+
+	local function onCharacter(character)
+		character:WaitForChild("HumanoidRootPart", 10)
+		task.wait(0.5)
+		PetService.Refresh(player, DataService.Get(player))
+	end
+	player.CharacterAdded:Connect(onCharacter)
+	if player.Character then
+		task.spawn(onCharacter, player.Character)
+	end
+
+	pushData(player)
+	notify(player, isNew and "welcome" or "welcomeBack", nil, "success")
+	if noSave then
+		notify(player, "noSave", nil, "error")
+	end
+end
+
+Players.PlayerAdded:Connect(onPlayerAdded)
+for _, player in ipairs(Players:GetPlayers()) do
+	task.spawn(onPlayerAdded, player)
+end
+
+Players.PlayerRemoving:Connect(function(player)
+	local data = DataService.Get(player)
+	if data then
+		Leaderboard.Submit(player, data)
+	end
+	PetService.Remove(player)
+	DataService.Release(player)
+	session[player] = nil
+end)
+
+game:BindToClose(function()
+	DataService.SaveAll()
+end)
+
+-- The client asks for its data once its UI is ready
+local Ready = Instance.new("RemoteEvent")
+Ready.Name = "Ready"
+Ready.Parent = remotesFolder
+Ready.OnServerEvent:Connect(function(player)
+	pushData(player)
+end)
+
+-- Autosave + leaderboard refresh
+task.spawn(function()
+	while true do
+		task.wait(90)
+		for _, player in ipairs(DataService.AllPlayers()) do
+			local data = DataService.Get(player)
+			if data then
+				DataService.Save(player)
+				Leaderboard.Submit(player, data)
+			end
+		end
+		Leaderboard.Refresh(world.leaderboardRows)
+	end
+end)
+task.delay(5, function()
+	Leaderboard.Refresh(world.leaderboardRows)
+end)
+]]></ProtectedString>
+        </Properties>
+      </Item>
+      <Item class="ModuleScript" referent="RBX0000000C">
+        <Properties>
+          <string name="Name">PetService</string>
+          <ProtectedString name="Source"><![CDATA[--[[
+	Bubble Buddies - PetService
+	Builds cute round pets out of simple parts and makes them follow players.
+]]
+
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+
+local Config = require(ReplicatedStorage.Shared.Config)
+
+local PetService = {}
+
+local petsFolder = workspace:FindFirstChild("Pets") or Instance.new("Folder")
+petsFolder.Name = "Pets"
+petsFolder.Parent = workspace
+
+local active = {} -- [player] = { Model }
+
+local BLACK = Color3.fromRGB(25, 25, 35)
+
+local function addPart(model, body, props, offset)
+	local p = Instance.new("Part")
+	p.Anchored = false
+	p.CanCollide = false
+	p.CanQuery = false
+	p.CanTouch = false
+	p.Massless = true
+	p.TopSurface = Enum.SurfaceType.Smooth
+	p.BottomSurface = Enum.SurfaceType.Smooth
+	p.Material = Enum.Material.SmoothPlastic
+	for prop, value in pairs(props) do
+		p[prop] = value
+	end
+	p.CFrame = body.CFrame * offset
+	local weld = Instance.new("WeldConstraint")
+	weld.Part0 = body
+	weld.Part1 = p
+	weld.Parent = p
+	p.Parent = model
+	return p
+end
+
+function PetService.BuildModel(petId, cframe)
+	local cfg = Config.Pets[petId]
+	local model = Instance.new("Model")
+	model.Name = cfg.name
+
+	local body = Instance.new("Part")
+	body.Name = "Body"
+	body.Shape = Enum.PartType.Ball
+	body.Size = Vector3.new(2.4, 2.4, 2.4)
+	body.Color = cfg.color
+	body.Material = Enum.Material.SmoothPlastic
+	body.TopSurface = Enum.SurfaceType.Smooth
+	body.BottomSurface = Enum.SurfaceType.Smooth
+	body.CanCollide = false
+	body.CanQuery = false
+	body.CanTouch = false
+	body.CFrame = cframe
+	body.Parent = model
+	model.PrimaryPart = body
+
+	-- Eyes and a little smile (front of a part is -Z)
+	for _, side in ipairs({ -1, 1 }) do
+		addPart(model, body, { Shape = Enum.PartType.Ball, Size = Vector3.new(0.55, 0.55, 0.55), Color = BLACK }, CFrame.new(side * 0.45, 0.25, -1.0))
+		addPart(model, body, { Shape = Enum.PartType.Ball, Size = Vector3.new(0.2, 0.2, 0.2), Color = Color3.new(1, 1, 1) }, CFrame.new(side * 0.4, 0.35, -1.22))
+		addPart(model, body, { Shape = Enum.PartType.Ball, Size = Vector3.new(0.35, 0.35, 0.35), Color = Color3.fromRGB(255, 150, 170), Transparency = 0.3 }, CFrame.new(side * 0.75, -0.2, -0.85))
+	end
+
+	-- Ears / horns / wings
+	local ears = cfg.ears or "none"
+	if ears == "cat" then
+		for _, side in ipairs({ -1, 1 }) do
+			addPart(model, body, { Size = Vector3.new(0.6, 0.8, 0.4), Color = cfg.color }, CFrame.new(side * 0.6, 1.2, -0.1) * CFrame.Angles(0, 0, math.rad(-side * 20)))
+		end
+	elseif ears == "dog" then
+		for _, side in ipairs({ -1, 1 }) do
+			addPart(model, body, { Size = Vector3.new(0.4, 1.1, 0.8), Color = cfg.color:Lerp(BLACK, 0.3) }, CFrame.new(side * 1.2, 0.3, 0) * CFrame.Angles(0, 0, math.rad(side * 15)))
+		end
+	elseif ears == "bunny" then
+		for _, side in ipairs({ -1, 1 }) do
+			addPart(model, body, { Size = Vector3.new(0.4, 1.7, 0.3), Color = cfg.color }, CFrame.new(side * 0.4, 1.8, 0) * CFrame.Angles(0, 0, math.rad(-side * 8)))
+		end
+	elseif ears == "horn" then
+		addPart(model, body, { Size = Vector3.new(0.35, 1.3, 0.35), Color = Color3.fromRGB(255, 240, 150), Material = Enum.Material.Neon }, CFrame.new(0, 1.5, -0.55) * CFrame.Angles(math.rad(-25), 0, 0))
+	elseif ears == "antenna" then
+		for _, side in ipairs({ -1, 1 }) do
+			addPart(model, body, { Size = Vector3.new(0.15, 1, 0.15), Color = BLACK }, CFrame.new(side * 0.4, 1.5, 0))
+			addPart(model, body, { Shape = Enum.PartType.Ball, Size = Vector3.new(0.4, 0.4, 0.4), Color = Color3.fromRGB(255, 80, 80), Material = Enum.Material.Neon }, CFrame.new(side * 0.4, 2.05, 0))
+		end
+	elseif ears == "wings" then
+		for _, side in ipairs({ -1, 1 }) do
+			addPart(model, body, { Size = Vector3.new(0.2, 1.1, 1.7), Color = Color3.new(1, 1, 1), Transparency = 0.2 }, CFrame.new(side * 1.35, 0.4, 0.3) * CFrame.Angles(0, 0, math.rad(side * 30)))
+		end
+	end
+
+	if cfg.sparkle then
+		local sparkles = Instance.new("Sparkles")
+		sparkles.SparkleColor = Config.Rarities[cfg.rarity].color
+		sparkles.Parent = body
+	end
+	if cfg.rainbow then
+		body:SetAttribute("Rainbow", true) -- the client animates the colors
+	end
+
+	local tag = Instance.new("BillboardGui")
+	tag.Size = UDim2.fromScale(4, 0.8)
+	tag.StudsOffset = Vector3.new(0, 2.2, 0)
+	tag.MaxDistance = 45
+	tag.LightInfluence = 0
+	tag.Parent = body
+	local label = Instance.new("TextLabel")
+	label.Size = UDim2.fromScale(1, 1)
+	label.BackgroundTransparency = 1
+	label.Text = cfg.name
+	label.TextColor3 = Config.Rarities[cfg.rarity].color
+	label.TextScaled = true
+	label.Font = Enum.Font.FredokaOne
+	label.Parent = tag
+	local stroke = Instance.new("UIStroke")
+	stroke.Thickness = 2
+	stroke.Parent = label
+
+	return model
+end
+
+local function clear(player)
+	local list = active[player]
+	if list then
+		for _, model in ipairs(list) do
+			model:Destroy()
+		end
+	end
+	active[player] = nil
+	local character = player.Character
+	local root = character and character:FindFirstChild("HumanoidRootPart")
+	if root then
+		for _, child in ipairs(root:GetChildren()) do
+			if child.Name == "PetSlot" then
+				child:Destroy()
+			end
+		end
+	end
+end
+
+function PetService.Refresh(player, data)
+	clear(player)
+	local character = player.Character
+	local root = character and character:FindFirstChild("HumanoidRootPart")
+	if not root or not data then
+		return
+	end
+
+	local petIds = {}
+	for _, uid in ipairs(data.equipped) do
+		for _, pet in ipairs(data.pets) do
+			if pet.uid == uid then
+				table.insert(petIds, pet.id)
+			end
+		end
+	end
+
+	local models = {}
+	local perRow = 3
+	for index, petId in ipairs(petIds) do
+		local row = math.floor((index - 1) / perRow)
+		local inRow = (index - 1) % perRow
+		local countInRow = math.min(perRow, #petIds - row * perRow)
+		local offset = Vector3.new((inRow - (countInRow - 1) / 2) * 3.4, -0.5, 5 + row * 3.4)
+
+		local slot = Instance.new("Attachment")
+		slot.Name = "PetSlot"
+		slot.Position = offset
+		slot.Parent = root
+
+		local model = PetService.BuildModel(petId, root.CFrame * CFrame.new(offset))
+		local body = model.PrimaryPart
+		local attachment = Instance.new("Attachment")
+		attachment.Parent = body
+
+		local alignPosition = Instance.new("AlignPosition")
+		alignPosition.Attachment0 = attachment
+		alignPosition.Attachment1 = slot
+		alignPosition.MaxForce = 100000
+		alignPosition.Responsiveness = 25
+		alignPosition.Parent = body
+
+		local alignOrientation = Instance.new("AlignOrientation")
+		alignOrientation.Attachment0 = attachment
+		alignOrientation.Attachment1 = slot
+		alignOrientation.MaxTorque = 100000
+		alignOrientation.Responsiveness = 25
+		alignOrientation.Parent = body
+
+		model.Parent = petsFolder
+		pcall(function()
+			body:SetNetworkOwner(player)
+		end)
+		table.insert(models, model)
+	end
+	active[player] = models
+end
+
+function PetService.Remove(player)
+	clear(player)
+end
+
+return PetService
+]]></ProtectedString>
+        </Properties>
+      </Item>
+      <Item class="ModuleScript" referent="RBX0000000D">
+        <Properties>
+          <string name="Name">WorldBuilder</string>
+          <ProtectedString name="Source"><![CDATA[--[[
+	Bubble Buddies - WorldBuilder
+	Builds the whole map with code when the server starts, so the game works
+	right away in an empty place. If a folder called "World" already exists in
+	Workspace (for example a map you built yourself), it uses that one instead.
+]]
+
+local CollectionService = game:GetService("CollectionService")
+local Lighting = game:GetService("Lighting")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+
+local Config = require(ReplicatedStorage.Shared.Config)
+local Formulas = require(ReplicatedStorage.Shared.Formulas)
+local Util = require(ReplicatedStorage.Shared.Util)
+
+local WorldBuilder = {}
+
+local FONT = Enum.Font.FredokaOne
+
+local function make(className, props, parent)
+	local inst = Instance.new(className)
+	for prop, value in pairs(props) do
+		inst[prop] = value
+	end
+	if parent then
+		inst.Parent = parent
+	end
+	return inst
+end
+
+local function part(props, parent)
+	if props.Anchored == nil then
+		props.Anchored = true
+	end
+	props.TopSurface = Enum.SurfaceType.Smooth
+	props.BottomSurface = Enum.SurfaceType.Smooth
+	if props.Material == nil then
+		props.Material = Enum.Material.SmoothPlastic
+	end
+	return make("Part", props, parent)
+end
+
+-- A vertical cylinder (Roblox cylinders point along X, so we rotate them)
+local function cylinder(props, height, diameter, position, parent)
+	props.Shape = Enum.PartType.Cylinder
+	props.Size = Vector3.new(height, diameter, diameter)
+	props.CFrame = CFrame.new(position) * CFrame.Angles(0, 0, math.rad(90))
+	return part(props, parent)
+end
+
+local function ball(props, diameter, position, parent)
+	props.Shape = Enum.PartType.Ball
+	props.Size = Vector3.new(diameter, diameter, diameter)
+	props.Position = position
+	return part(props, parent)
+end
+
+local function billboard(adornee, text, color, size, offsetY)
+	local gui = make("BillboardGui", {
+		Name = "Label",
+		Size = size or UDim2.fromScale(8, 3),
+		StudsOffset = Vector3.new(0, offsetY or 5, 0),
+		AlwaysOnTop = false,
+		MaxDistance = 150,
+		LightInfluence = 0,
+	}, adornee)
+	local label = make("TextLabel", {
+		Size = UDim2.fromScale(1, 1),
+		BackgroundTransparency = 1,
+		Text = text,
+		TextColor3 = color or Color3.new(1, 1, 1),
+		TextScaled = true,
+		Font = FONT,
+		RichText = true,
+	}, gui)
+	make("UIStroke", { Thickness = 3, Color = Color3.fromRGB(30, 30, 50) }, label)
+	return label
+end
+
+local function prompt(parentPart, action, arg, actionKey, actionText, objectText)
+	local p = make("ProximityPrompt", {
+		ActionText = actionText,
+		ObjectText = objectText or "",
+		HoldDuration = 0,
+		MaxActivationDistance = 14,
+		RequiresLineOfSight = false,
+		KeyboardKeyCode = Enum.KeyCode.E,
+	}, parentPart)
+	p:SetAttribute("Action", action)
+	p:SetAttribute("Arg", arg or 0)
+	p:SetAttribute("ActionKey", actionKey)
+	return p
+end
+
+------------------------------------------------------------------------
+-- Decorations
+------------------------------------------------------------------------
+
+local function tree(position, rng, parent)
+	local height = rng:NextNumber(8, 14)
+	cylinder({ Color = Color3.fromRGB(120, 80, 45), Material = Enum.Material.Wood }, height, 2.4,
+		position + Vector3.new(0, height / 2, 0), parent)
+	ball({ Color = Color3.fromRGB(60, rng:NextInteger(150, 200), 60), Material = Enum.Material.Grass },
+		rng:NextNumber(9, 13), position + Vector3.new(0, height + 3, 0), parent)
+end
+
+local function flower(position, rng, parent)
+	cylinder({ Color = Color3.fromRGB(70, 160, 60), CanCollide = false }, 2, 0.3, position + Vector3.new(0, 1, 0), parent)
+	local colors = {
+		Color3.fromRGB(255, 90, 120), Color3.fromRGB(255, 220, 60),
+		Color3.fromRGB(160, 120, 255), Color3.fromRGB(255, 255, 255),
+	}
+	ball({ Color = colors[rng:NextInteger(1, #colors)], CanCollide = false }, 1.2, position + Vector3.new(0, 2.2, 0), parent)
+end
+
+local function lollipop(position, rng, parent)
+	local height = rng:NextNumber(8, 14)
+	cylinder({ Color = Color3.new(1, 1, 1) }, height, 0.8, position + Vector3.new(0, height / 2, 0), parent)
+	local colors = {
+		Color3.fromRGB(255, 80, 140), Color3.fromRGB(120, 220, 255),
+		Color3.fromRGB(255, 200, 60), Color3.fromRGB(170, 120, 255),
+	}
+	part({
+		Shape = Enum.PartType.Cylinder,
+		Size = Vector3.new(1.2, 9, 9),
+		CFrame = CFrame.new(position + Vector3.new(0, height + 3.5, 0)) * CFrame.Angles(0, rng:NextNumber(0, math.pi), 0),
+		Color = colors[rng:NextInteger(1, #colors)],
+	}, parent)
+end
+
+local function gumdrop(position, rng, parent)
+	local colors = {
+		Color3.fromRGB(255, 70, 70), Color3.fromRGB(70, 200, 90),
+		Color3.fromRGB(255, 160, 40), Color3.fromRGB(120, 120, 255),
+	}
+	ball({ Color = colors[rng:NextInteger(1, #colors)], Material = Enum.Material.Glass, Transparency = 0.15 },
+		rng:NextNumber(4, 7), position, parent)
+end
+
+local function cloud(position, rng, parent)
+	for _ = 1, rng:NextInteger(3, 5) do
+		ball({ Color = Color3.fromRGB(255, 255, 255) }, rng:NextNumber(5, 10),
+			position + Vector3.new(rng:NextNumber(-5, 5), rng:NextNumber(0, 3), rng:NextNumber(-5, 5)), parent)
+	end
+end
+
+local function planet(position, rng, parent)
+	local colors = {
+		Color3.fromRGB(255, 120, 80), Color3.fromRGB(80, 200, 255),
+		Color3.fromRGB(200, 120, 255), Color3.fromRGB(255, 220, 100),
+	}
+	local size = rng:NextNumber(8, 18)
+	local center = position + Vector3.new(0, rng:NextNumber(25, 55), 0)
+	ball({ Color = colors[rng:NextInteger(1, #colors)], CanCollide = false }, size, center, parent)
+	part({
+		Shape = Enum.PartType.Cylinder,
+		Size = Vector3.new(0.4, size * 1.8, size * 1.8),
+		CFrame = CFrame.new(center) * CFrame.Angles(0, 0, math.rad(90)) * CFrame.Angles(math.rad(20), 0, 0),
+		Color = Color3.fromRGB(230, 230, 255),
+		Transparency = 0.4,
+		CanCollide = false,
+	}, parent)
+end
+
+local function crystal(position, rng, parent)
+	local height = rng:NextNumber(3, 7)
+	part({
+		Size = Vector3.new(1.5, height, 1.5),
+		CFrame = CFrame.new(position + Vector3.new(0, height / 2, 0)) * CFrame.Angles(0, rng:NextNumber(0, math.pi), math.rad(rng:NextNumber(-15, 15))),
+		Color = Color3.fromRGB(80, 255, 230),
+		Material = Enum.Material.Neon,
+	}, parent)
+end
+
+local DECOR = {
+	{ tree, flower, flower },
+	{ lollipop, gumdrop },
+	{ cloud },
+	{ crystal, planet },
+}
+
+------------------------------------------------------------------------
+-- Build
+------------------------------------------------------------------------
+
+function WorldBuilder.Build()
+	local refs = {
+		sellPads = {},
+		coins = {},
+		zoneSpawns = {},
+		leaderboardRows = {},
+	}
+
+	-- Lighting: bright and happy
+	Lighting.ClockTime = 14
+	Lighting.Brightness = 2.5
+	Lighting.OutdoorAmbient = Color3.fromRGB(150, 150, 170)
+	if not Lighting:FindFirstChildOfClass("Atmosphere") then
+		make("Atmosphere", { Density = 0.25, Color = Color3.fromRGB(200, 225, 255), Decay = Color3.fromRGB(180, 200, 255) }, Lighting)
+	end
+	workspace.FallenPartsDestroyHeight = -60
+
+	local world = workspace:FindFirstChild("World")
+	if world then
+		-- A custom map already exists: just collect references by tag.
+		for _, pad in ipairs(CollectionService:GetTagged("SellPad")) do
+			table.insert(refs.sellPads, pad)
+		end
+		for _, coin in ipairs(CollectionService:GetTagged("Coin")) do
+			table.insert(refs.coins, coin)
+		end
+		for _, spawnPart in ipairs(CollectionService:GetTagged("ZoneSpawn")) do
+			refs.zoneSpawns[spawnPart:GetAttribute("Zone")] = spawnPart
+		end
+		local board = world:FindFirstChild("Leaderboard", true)
+		if board then
+			for i = 1, 10 do
+				refs.leaderboardRows[i] = board:FindFirstChild("Row" .. i, true)
+			end
+		end
+		return refs
+	end
+
+	world = make("Folder", { Name = "World" }, workspace)
+	local coinsFolder = make("Folder", { Name = "Coins" }, world)
+	local gatesFolder = make("Folder", { Name = "Gates" }, world)
+
+	for zoneIndex, zone in ipairs(Config.Zones) do
+		local center = Formulas.ZoneCenter(zoneIndex)
+		local folder = make("Folder", { Name = "Zone" .. zoneIndex }, world)
+		local rng = Random.new(zoneIndex * 1000)
+
+		local reserved = {
+			{ center + Vector3.new(0, 0, 80), 18 },    -- spawn
+			{ center + Vector3.new(-30, 0, 55), 14 },  -- sell pad
+			{ center + Vector3.new(30, 0, 45), 14 },   -- egg
+			{ center + Vector3.new(0, 0, 0), 22 },     -- open middle
+			{ center + Vector3.new(0, 0, -100), 20 },  -- exit bridge
+			{ center + Vector3.new(0, 0, 105), 20 },   -- entry bridge
+		}
+		if zoneIndex == 1 then
+			table.insert(reserved, { center + Vector3.new(-35, 0, 20), 16 })  -- shop
+			table.insert(reserved, { center + Vector3.new(35, 0, -25), 12 })  -- rebirth
+			table.insert(reserved, { center + Vector3.new(70, 0, -10), 34 })   -- obby
+			table.insert(reserved, { center + Vector3.new(-60, 0, 50), 14 })   -- leaderboard
+		end
+
+		local function isFree(position, margin)
+			local localPos = position - center
+			local half = Config.ZONE_SIZE / 2 - 6
+			if math.abs(localPos.X) > half or math.abs(localPos.Z) > half then
+				return false
+			end
+			for _, r in ipairs(reserved) do
+				local flat = Vector3.new(position.X - r[1].X, 0, position.Z - r[1].Z)
+				if flat.Magnitude < r[2] + (margin or 0) then
+					return false
+				end
+			end
+			return true
+		end
+
+		local function randomFree(margin)
+			for _ = 1, 60 do
+				local half = Config.ZONE_SIZE / 2 - 8
+				local position = center + Vector3.new(rng:NextNumber(-half, half), 0, rng:NextNumber(-half, half))
+				if isFree(position, margin) then
+					return position
+				end
+			end
+			return nil
+		end
+
+		-- Ground
+		local groundMaterial = ({ Enum.Material.Grass, Enum.Material.SmoothPlastic, Enum.Material.SmoothPlastic, Enum.Material.Slate })[zoneIndex]
+		part({
+			Name = "Ground",
+			Size = Vector3.new(Config.ZONE_SIZE, 4, Config.ZONE_SIZE),
+			Position = center + Vector3.new(0, -2, 0),
+			Color = zone.ground,
+			Material = groundMaterial or Enum.Material.SmoothPlastic,
+		}, folder)
+
+		-- Zone title floating in the sky
+		local titleAnchor = part({
+			Name = "Title",
+			Size = Vector3.new(1, 1, 1),
+			Position = center + Vector3.new(0, 30, 10),
+			Transparency = 1,
+			CanCollide = false,
+		}, folder)
+		local title = billboard(titleAnchor, zone.name .. "  🫧 x" .. zone.mult, zone.accent, UDim2.fromScale(40, 8), 0)
+		title.Parent.MaxDistance = 400
+
+		-- Spawn / teleport pad
+		local spawnPosition = center + Vector3.new(0, 0.5, 80)
+		local spawnPart
+		if zoneIndex == 1 then
+			spawnPart = make("SpawnLocation", {
+				Name = "Spawn",
+				Size = Vector3.new(12, 1, 12),
+				Position = spawnPosition,
+				Anchored = true,
+				Neutral = true,
+				Duration = 0,
+				Color = zone.accent,
+				Material = Enum.Material.SmoothPlastic,
+				TopSurface = Enum.SurfaceType.Smooth,
+			}, folder)
+		else
+			spawnPart = part({
+				Name = "Spawn",
+				Size = Vector3.new(12, 1, 12),
+				Position = spawnPosition,
+				Color = zone.accent,
+			}, folder)
+		end
+		spawnPart:SetAttribute("Zone", zoneIndex)
+		CollectionService:AddTag(spawnPart, "ZoneSpawn")
+		refs.zoneSpawns[zoneIndex] = spawnPart
+
+		-- Sell pad
+		local sellPad = cylinder({
+			Name = "SellPad",
+			Color = Color3.fromRGB(60, 220, 100),
+			Material = Enum.Material.Neon,
+		}, 1, 16, center + Vector3.new(-30, 0.5, 55), folder)
+		sellPad:SetAttribute("Zone", zoneIndex)
+		CollectionService:AddTag(sellPad, "SellPad")
+		make("Attachment", { Name = "BeamTarget", Position = Vector3.new(1, 0, 0) }, sellPad)
+		billboard(sellPad, "💰 SELL 💰", Color3.fromRGB(120, 255, 140), UDim2.fromScale(12, 4), 6)
+		table.insert(refs.sellPads, sellPad)
+
+		-- Egg stand
+		local eggConfig = nil
+		for _, egg in ipairs(Config.Eggs) do
+			if egg.zone == zoneIndex then
+				eggConfig = egg
+			end
+		end
+		if eggConfig then
+			local eggBase = center + Vector3.new(30, 0, 45)
+			cylinder({ Name = "EggPedestal", Color = Color3.fromRGB(250, 250, 250) }, 3, 11, eggBase + Vector3.new(0, 1.5, 0), folder)
+			local egg = part({
+				Name = "Egg",
+				Size = Vector3.new(7, 9, 7),
+				Position = eggBase + Vector3.new(0, 7.5, 0),
+				Color = eggConfig.color,
+			}, folder)
+			make("SpecialMesh", { MeshType = Enum.MeshType.Sphere }, egg)
+			prompt(egg, "Hatch", zoneIndex, "promptHatch", "Hatch", eggConfig.name .. "  🪙" .. Util.Short(eggConfig.price))
+
+			local lines = { "<b>" .. eggConfig.name .. "</b>  🪙" .. Util.Short(eggConfig.price) }
+			for _, entry in ipairs(eggConfig.pets) do
+				local pet = Config.Pets[entry[1]]
+				local color = Config.Rarities[pet.rarity].color
+				table.insert(lines, string.format('<font color="#%s">%s</font>  %s%%', color:ToHex(), pet.name, tostring(entry[2])))
+			end
+			billboard(egg, table.concat(lines, "\n"), Color3.new(1, 1, 1), UDim2.fromScale(12, 14), 13)
+		end
+
+		-- Bridge + gate towards the next zone
+		if zoneIndex < #Config.Zones then
+			local nextZone = Config.Zones[zoneIndex + 1]
+			local bridgeCenter = center + Vector3.new(0, -2, -Config.ZONE_SPACING / 2)
+			part({
+				Name = "Bridge",
+				Size = Vector3.new(30, 4, Config.ZONE_SPACING - Config.ZONE_SIZE + 4),
+				Position = bridgeCenter,
+				Color = Color3.fromRGB(200, 170, 120),
+				Material = Enum.Material.WoodPlanks,
+			}, folder)
+			local gate = part({
+				Name = "Gate" .. (zoneIndex + 1),
+				Size = Vector3.new(30, 26, 2),
+				Position = bridgeCenter + Vector3.new(0, 15, 0),
+				Color = nextZone.accent,
+				Material = Enum.Material.ForceField,
+				Transparency = 0.2,
+			}, gatesFolder)
+			gate:SetAttribute("Zone", zoneIndex + 1)
+			CollectionService:AddTag(gate, "Gate")
+			billboard(gate, "🔒 " .. nextZone.name .. "\n🪙 " .. Util.Short(nextZone.price), Color3.new(1, 1, 1), UDim2.fromScale(16, 6), 2)
+			prompt(gate, "Unlock", zoneIndex + 1, "promptUnlock", "Unlock", nextZone.name .. "  🪙" .. Util.Short(nextZone.price))
+		end
+
+		-- Zone 1 only: shop, rebirth, obby with chest, leaderboard, welcome sign
+		if zoneIndex == 1 then
+			local shopPos = center + Vector3.new(-35, 0, 20)
+			part({ Name = "ShopFloor", Size = Vector3.new(16, 1, 12), Position = shopPos + Vector3.new(0, 0.5, 0), Color = Color3.fromRGB(255, 240, 200) }, folder)
+			local counter = part({ Name = "ShopCounter", Size = Vector3.new(14, 4, 3), Position = shopPos + Vector3.new(0, 3, 3), Color = Color3.fromRGB(255, 150, 60) }, folder)
+			for _, offset in ipairs({ Vector3.new(-7, 0, -5), Vector3.new(7, 0, -5), Vector3.new(-7, 0, 5), Vector3.new(7, 0, 5) }) do
+				cylinder({ Color = Color3.new(1, 1, 1) }, 10, 0.8, shopPos + offset + Vector3.new(0, 5, 0), folder)
+			end
+			for i = 0, 3 do
+				part({
+					Size = Vector3.new(4, 1, 13),
+					Position = shopPos + Vector3.new(-6 + i * 4, 10.5, 0),
+					Color = (i % 2 == 0) and Color3.fromRGB(255, 80, 80) or Color3.new(1, 1, 1),
+				}, folder)
+			end
+			prompt(counter, "Shop", 0, "promptShop", "Open Shop", "🪄 🫙")
+			billboard(counter, "🛒 SHOP", Color3.fromRGB(255, 220, 90), UDim2.fromScale(10, 4), 10)
+
+			local rebirthPos = center + Vector3.new(35, 0, -25)
+			cylinder({ Name = "RebirthBase", Color = Color3.fromRGB(90, 60, 160) }, 4, 9, rebirthPos + Vector3.new(0, 2, 0), folder)
+			local orb = ball({ Name = "RebirthOrb", Color = Color3.fromRGB(190, 120, 255), Material = Enum.Material.Neon }, 6, rebirthPos + Vector3.new(0, 8, 0), folder)
+			make("Sparkles", { SparkleColor = Color3.fromRGB(220, 180, 255) }, orb)
+			prompt(orb, "Rebirth", 0, "promptRebirth", "Rebirth", "🌀")
+			billboard(orb, "🌀 REBIRTH", Color3.fromRGB(220, 180, 255), UDim2.fromScale(10, 4), 6)
+
+			-- Easy obby: a rainbow spiral up to a treasure chest (no kill bricks!)
+			local obbyCenter = center + Vector3.new(70, 0, -10)
+			local steps = 20
+			local angleStep = 0.55
+			local radius = 22
+			for i = 1, steps do
+				local angle = i * angleStep
+				part({
+					Name = "ObbyStep" .. i,
+					Size = Vector3.new(7, 1, 7),
+					Position = obbyCenter + Vector3.new(math.cos(angle) * radius, i * 3 + 1, math.sin(angle) * radius),
+					Color = Color3.fromHSV((i / steps) % 1, 0.6, 1),
+				}, folder)
+			end
+			local topAngle = (steps + 1) * angleStep
+			local topPos = obbyCenter + Vector3.new(math.cos(topAngle) * radius, (steps + 1) * 3 + 1, math.sin(topAngle) * radius)
+			part({ Name = "SkyIsland", Size = Vector3.new(16, 1, 16), Position = topPos, Color = Color3.fromRGB(255, 230, 120) }, folder)
+			local chest = part({ Name = "Chest", Size = Vector3.new(5, 3.5, 3.5), Position = topPos + Vector3.new(0, 2.25, 0), Color = Color3.fromRGB(150, 90, 40), Material = Enum.Material.Wood }, folder)
+			part({ Name = "ChestLid", Size = Vector3.new(5.2, 1, 3.7), Position = topPos + Vector3.new(0, 4.5, 0), Color = Color3.fromRGB(255, 200, 40), CanCollide = false }, folder)
+			make("Sparkles", { SparkleColor = Color3.fromRGB(255, 220, 80) }, chest)
+			prompt(chest, "Chest", 0, "promptChest", "Open Chest", "🏆")
+			billboard(chest, "🏆 TREASURE 🏆", Color3.fromRGB(255, 220, 80), UDim2.fromScale(12, 4), 6)
+			local firstStep = obbyCenter + Vector3.new(math.cos(angleStep) * radius, 0, math.sin(angleStep) * radius)
+			local sign = part({ Name = "ObbySign", Size = Vector3.new(1, 1, 1), Position = firstStep + Vector3.new(0, 7, 0), Transparency = 1, CanCollide = false }, folder)
+			billboard(sign, "⬆️ OBBY ➜ 🏆", Color3.fromRGB(255, 255, 255), UDim2.fromScale(10, 3), 0)
+
+			-- Global leaderboard
+			local boardPos = center + Vector3.new(-60, 9, 50)
+			local board = part({
+				Name = "Leaderboard",
+				Size = Vector3.new(18, 14, 1),
+				CFrame = CFrame.lookAt(boardPos, boardPos + Vector3.new(1, 0, 0)),
+				Color = Color3.fromRGB(40, 40, 70),
+			}, folder)
+			cylinder({ Color = Color3.fromRGB(40, 40, 70) }, 3, 1, boardPos + Vector3.new(0, -8, 0), folder)
+			local surface = make("SurfaceGui", {
+				Face = Enum.NormalId.Front,
+				SizingMode = Enum.SurfaceGuiSizingMode.PixelsPerStud,
+				PixelsPerStud = 40,
+				LightInfluence = 0,
+			}, board)
+			make("UIListLayout", { Padding = UDim.new(0, 4), HorizontalAlignment = Enum.HorizontalAlignment.Center }, surface)
+			make("TextLabel", {
+				Name = "Title",
+				Size = UDim2.new(1, 0, 0, 80),
+				BackgroundTransparency = 1,
+				Text = "🏆 TOP BUBBLES 🏆",
+				TextColor3 = Color3.fromRGB(255, 220, 80),
+				TextScaled = true,
+				Font = FONT,
+				LayoutOrder = 0,
+			}, surface)
+			for i = 1, 10 do
+				refs.leaderboardRows[i] = make("TextLabel", {
+					Name = "Row" .. i,
+					Size = UDim2.new(0.95, 0, 0, 44),
+					BackgroundTransparency = 1,
+					Text = i .. ".  ...",
+					TextColor3 = (i == 1 and Color3.fromRGB(255, 215, 0)) or (i == 2 and Color3.fromRGB(210, 210, 230)) or (i == 3 and Color3.fromRGB(230, 150, 90)) or Color3.new(1, 1, 1),
+					TextScaled = true,
+					TextXAlignment = Enum.TextXAlignment.Left,
+					Font = FONT,
+					LayoutOrder = i,
+				}, surface)
+			end
+		end
+
+		-- Decorations
+		local decorList = DECOR[zoneIndex] or DECOR[1]
+		local decorFolder = make("Folder", { Name = "Decor" }, folder)
+		for _ = 1, 45 do
+			local position = randomFree(4)
+			if position then
+				decorList[rng:NextInteger(1, #decorList)](position, rng, decorFolder)
+			end
+		end
+
+		-- Floating coins
+		for _ = 1, Config.COINS_PER_ZONE do
+			local position = randomFree(0)
+			if position then
+				local coin = part({
+					Name = "Coin",
+					Shape = Enum.PartType.Cylinder,
+					Size = Vector3.new(0.6, 3.5, 3.5),
+					CFrame = CFrame.new(position + Vector3.new(0, 3, 0)) * CFrame.Angles(0, rng:NextNumber(0, math.pi), 0),
+					Color = Color3.fromRGB(255, 200, 40),
+					Reflectance = 0.25,
+					CanCollide = false,
+				}, coinsFolder)
+				coin:SetAttribute("Zone", zoneIndex)
+				CollectionService:AddTag(coin, "Coin")
+				table.insert(refs.coins, coin)
+			end
+		end
+	end
+
+	return refs
+end
+
+return WorldBuilder
+]]></ProtectedString>
+        </Properties>
+      </Item>
+    </Item>
+  </Item>
+  <Item class="StarterPlayer" referent="RBX00000014">
+    <Properties>
+      <string name="Name">StarterPlayer</string>
+    </Properties>
+    <Item class="StarterPlayerScripts" referent="RBX0000000F">
+      <Properties>
+        <string name="Name">StarterPlayerScripts</string>
+      </Properties>
+      <Item class="Folder" referent="RBX00000010">
+        <Properties>
+          <string name="Name">Client</string>
+        </Properties>
+        <Item class="ModuleScript" referent="RBX00000011">
+          <Properties>
+            <string name="Name">Effects</string>
+            <ProtectedString name="Source"><![CDATA[--[[
+	Bubble Buddies - Effects
+	Juice! Bubbles, confetti, floating numbers, the hatch animation and the
+	arrow that guides kids to the sell pad when the jar is full.
+]]
+
+local CollectionService = game:GetService("CollectionService")
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local TweenService = game:GetService("TweenService")
+local Workspace = game:GetService("Workspace")
+
+local Config = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("Config"))
+local Util = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("Util"))
+local UIKit = require(script.Parent:WaitForChild("UIKit"))
+
+local player = Players.LocalPlayer
+local Effects = {}
+
+local PASTELS = {
+	Color3.fromRGB(150, 220, 255), Color3.fromRGB(255, 170, 220), Color3.fromRGB(190, 255, 190),
+	Color3.fromRGB(255, 240, 150), Color3.fromRGB(210, 180, 255),
+}
+
+local function rootPart()
+	local character = player.Character
+	return character and character:FindFirstChild("HumanoidRootPart")
+end
+
+------------------------------------------------------------------------
+-- Bubbles in the 3D world (only you see them, so they cost nothing)
+------------------------------------------------------------------------
+
+local bubbleFolder = Instance.new("Folder")
+bubbleFolder.Name = "LocalBubbles"
+bubbleFolder.Parent = Workspace
+local activeBubbles = 0
+
+function Effects.BlowBubbles()
+	local character = player.Character
+	local head = character and character:FindFirstChild("Head")
+	if not head or activeBubbles > 40 then
+		return
+	end
+	local rng = Random.new()
+	for _ = 1, 3 do
+		activeBubbles = activeBubbles + 1
+		local size = rng:NextNumber(1, 2.4)
+		local bubble = Instance.new("Part")
+		bubble.Shape = Enum.PartType.Ball
+		bubble.Size = Vector3.new(0.3, 0.3, 0.3)
+		bubble.Material = Enum.Material.ForceField
+		bubble.Color = PASTELS[rng:NextInteger(1, #PASTELS)]
+		bubble.Anchored = true
+		bubble.CanCollide = false
+		bubble.CanQuery = false
+		bubble.CanTouch = false
+		bubble.CastShadow = false
+		local start = head.CFrame * CFrame.new(rng:NextNumber(-0.6, 0.6), 0, -1.5)
+		bubble.CFrame = start
+		bubble.Parent = bubbleFolder
+		local duration = rng:NextNumber(1.4, 2.4)
+		local target = start.Position + Vector3.new(rng:NextNumber(-4, 4), rng:NextNumber(5, 10), rng:NextNumber(-4, 4))
+		TweenService:Create(bubble, TweenInfo.new(duration, Enum.EasingStyle.Sine), {
+			Position = target,
+			Size = Vector3.new(size, size, size),
+		}):Play()
+		task.delay(duration, function()
+			TweenService:Create(bubble, TweenInfo.new(0.1), { Size = Vector3.new(0.1, 0.1, 0.1), Transparency = 1 }):Play()
+			task.wait(0.12)
+			bubble:Destroy()
+			activeBubbles = activeBubbles - 1
+		end)
+	end
+end
+
+------------------------------------------------------------------------
+-- Arrow to the nearest sell pad when the jar is full
+------------------------------------------------------------------------
+
+local beam, beamAttachment
+
+function Effects.SetFull(full)
+	local root = rootPart()
+	if full and root then
+		if beam and beam.Parent and beamAttachment and beamAttachment.Parent == root then
+			return
+		end
+		local best, bestDistance = nil, math.huge
+		for _, pad in ipairs(CollectionService:GetTagged("SellPad")) do
+			local target = pad:FindFirstChild("BeamTarget")
+			local distance = (pad.Position - root.Position).Magnitude
+			if target and distance < bestDistance then
+				best, bestDistance = target, distance
+			end
+		end
+		if not best then
+			return
+		end
+		if beam then
+			beam:Destroy()
+		end
+		if beamAttachment then
+			beamAttachment:Destroy()
+		end
+		beamAttachment = Instance.new("Attachment")
+		beamAttachment.Position = Vector3.new(0, -2.5, 0)
+		beamAttachment.Parent = root
+		beam = Instance.new("Beam")
+		beam.Attachment0 = beamAttachment
+		beam.Attachment1 = best
+		beam.Width0 = 1.5
+		beam.Width1 = 1.5
+		beam.FaceCamera = true
+		beam.LightEmission = 1
+		beam.Color = ColorSequence.new(Color3.fromRGB(80, 255, 120))
+		beam.Transparency = NumberSequence.new(0.25)
+		beam.Segments = 1
+		beam.Parent = root
+	else
+		if beam then
+			beam:Destroy()
+			beam = nil
+		end
+		if beamAttachment then
+			beamAttachment:Destroy()
+			beamAttachment = nil
+		end
+	end
+end
+
+------------------------------------------------------------------------
+-- UI effects
+------------------------------------------------------------------------
+
+function Effects.FloatText(holder, text)
+	local rng = Random.new()
+	local label = UIKit.label({
+		AnchorPoint = Vector2.new(0.5, 1),
+		Position = UDim2.new(0.33 + rng:NextNumber(-0.1, 0.1), 0, 0, 0),
+		Size = UDim2.fromOffset(160, 40),
+		Text = text,
+		TextColor3 = Color3.fromRGB(150, 230, 255),
+		ZIndex = 30,
+	}, holder)
+	local stroke = label:FindFirstChildOfClass("UIStroke")
+	TweenService:Create(label, TweenInfo.new(0.8, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), {
+		Position = label.Position - UDim2.fromOffset(0, 70),
+		TextTransparency = 1,
+	}):Play()
+	if stroke then
+		TweenService:Create(stroke, TweenInfo.new(0.8), { Transparency = 1 }):Play()
+	end
+	task.delay(0.85, function()
+		label:Destroy()
+	end)
+end
+
+function Effects.CoinBurst(panel)
+	local rng = Random.new()
+	for _ = 1, 5 do
+		local coin = UIKit.label({
+			AnchorPoint = Vector2.new(0.5, 0.5),
+			Position = UDim2.fromOffset(40, 26),
+			Size = UDim2.fromOffset(28, 28),
+			Text = "🪙",
+			ZIndex = 30,
+		}, panel)
+		TweenService:Create(coin, TweenInfo.new(0.6, Enum.EasingStyle.Quad), {
+			Position = UDim2.fromOffset(40 + rng:NextInteger(-50, 120), 26 + rng:NextInteger(-30, 60)),
+			TextTransparency = 1,
+			Rotation = rng:NextInteger(-90, 90),
+		}):Play()
+		task.delay(0.65, function()
+			coin:Destroy()
+		end)
+	end
+end
+
+function Effects.Confetti(gui)
+	local rng = Random.new()
+	local colors = {
+		Color3.fromRGB(255, 90, 90), Color3.fromRGB(255, 200, 40), Color3.fromRGB(90, 220, 110),
+		Color3.fromRGB(80, 170, 255), Color3.fromRGB(200, 110, 255), Color3.fromRGB(255, 130, 200),
+	}
+	for _ = 1, 60 do
+		local piece = UIKit.make("Frame", {
+			AnchorPoint = Vector2.new(0.5, 0.5),
+			Position = UDim2.new(rng:NextNumber(0, 1), 0, -0.05, 0),
+			Size = UDim2.fromOffset(rng:NextInteger(8, 14), rng:NextInteger(12, 20)),
+			BackgroundColor3 = colors[rng:NextInteger(1, #colors)],
+			BorderSizePixel = 0,
+			Rotation = rng:NextInteger(0, 360),
+			ZIndex = 200,
+		}, gui)
+		local duration = rng:NextNumber(1.4, 2.6)
+		TweenService:Create(piece, TweenInfo.new(duration, Enum.EasingStyle.Quad, Enum.EasingDirection.In), {
+			Position = UDim2.new(piece.Position.X.Scale + rng:NextNumber(-0.15, 0.15), 0, 1.1, 0),
+			Rotation = piece.Rotation + rng:NextInteger(-540, 540),
+		}):Play()
+		task.delay(duration, function()
+			piece:Destroy()
+		end)
+	end
+end
+
+------------------------------------------------------------------------
+-- Hatch animation
+------------------------------------------------------------------------
+
+local currentHatch = nil
+
+function Effects.Hatch(gui, petId, eggColor, t)
+	local cfg = Config.Pets[petId]
+	if not cfg then
+		return
+	end
+	if currentHatch then
+		currentHatch:Destroy()
+	end
+	local rarity = Config.Rarities[cfg.rarity]
+
+	local overlay = UIKit.make("TextButton", {
+		Size = UDim2.fromScale(1, 1),
+		BackgroundColor3 = Color3.fromRGB(10, 10, 30),
+		BackgroundTransparency = 0.3,
+		Text = "",
+		AutoButtonColor = false,
+		ZIndex = 100,
+	}, gui)
+	currentHatch = overlay
+
+	local stage = UIKit.make("Frame", {
+		AnchorPoint = Vector2.new(0.5, 0.5),
+		Position = UDim2.fromScale(0.5, 0.45),
+		Size = UDim2.fromOffset(400, 400),
+		BackgroundTransparency = 1,
+		ZIndex = 101,
+	}, overlay)
+	UIKit.autoScale(stage)
+
+	local egg = UIKit.make("Frame", {
+		AnchorPoint = Vector2.new(0.5, 0.5),
+		Position = UDim2.fromScale(0.5, 0.5),
+		Size = UDim2.fromOffset(170, 215),
+		BackgroundColor3 = eggColor,
+		ZIndex = 102,
+	}, stage)
+	UIKit.corner(egg, UDim.new(0.5, 0))
+	UIKit.stroke(egg, 5)
+	for _, spot in ipairs({ { 0.3, 0.3, 30 }, { 0.68, 0.45, 22 }, { 0.4, 0.7, 26 } }) do
+		local s = UIKit.make("Frame", {
+			AnchorPoint = Vector2.new(0.5, 0.5),
+			Position = UDim2.fromScale(spot[1], spot[2]),
+			Size = UDim2.fromOffset(spot[3], spot[3]),
+			BackgroundColor3 = Color3.new(1, 1, 1),
+			BackgroundTransparency = 0.4,
+			ZIndex = 103,
+		}, egg)
+		UIKit.corner(s, UDim.new(1, 0))
+	end
+
+	local closed = false
+	local function close()
+		if closed then
+			return
+		end
+		closed = true
+		if currentHatch == overlay then
+			currentHatch = nil
+		end
+		overlay:Destroy()
+	end
+
+	task.spawn(function()
+		-- Shake, faster and faster
+		local timings = { 0.18, 0.14, 0.1, 0.08, 0.06, 0.06 }
+		for i, duration in ipairs(timings) do
+			if closed then
+				return
+			end
+			local angle = (i % 2 == 0) and -18 or 18
+			TweenService:Create(egg, TweenInfo.new(duration), { Rotation = angle }):Play()
+			UIKit.play("Click")
+			task.wait(duration + 0.05)
+		end
+		if closed then
+			return
+		end
+		-- Flash!
+		local flash = UIKit.make("Frame", {
+			Size = UDim2.fromScale(1, 1),
+			BackgroundColor3 = Color3.new(1, 1, 1),
+			ZIndex = 150,
+		}, overlay)
+		TweenService:Create(flash, TweenInfo.new(0.6), { BackgroundTransparency = 1 }):Play()
+		egg:Destroy()
+
+		-- Spinning rays behind the pet
+		local rays = UIKit.label({
+			AnchorPoint = Vector2.new(0.5, 0.5),
+			Position = UDim2.fromScale(0.5, 0.42),
+			Size = UDim2.fromOffset(330, 330),
+			Text = "✸",
+			TextColor3 = rarity.color,
+			TextTransparency = 0.3,
+			ZIndex = 102,
+		}, stage)
+		TweenService:Create(rays, TweenInfo.new(6, Enum.EasingStyle.Linear, Enum.EasingDirection.InOut, -1), { Rotation = 360 }):Play()
+
+		local holder = UIKit.make("Frame", {
+			AnchorPoint = Vector2.new(0.5, 0.5),
+			Position = UDim2.fromScale(0.5, 0.42),
+			Size = UDim2.fromOffset(180, 180),
+			BackgroundTransparency = 1,
+			ZIndex = 103,
+		}, stage)
+		local icon = UIKit.petIcon(cfg, rarity.color, holder, UDim2.fromScale(1, 1))
+		icon.ZIndex = 104
+		local pop = UIKit.make("UIScale", { Scale = 0.2 }, holder)
+		TweenService:Create(pop, TweenInfo.new(0.45, Enum.EasingStyle.Back), { Scale = 1 }):Play()
+
+		UIKit.label({
+			AnchorPoint = Vector2.new(0.5, 0),
+			Position = UDim2.new(0.5, 0, 0.68, 0),
+			Size = UDim2.fromOffset(380, 50),
+			Text = cfg.name,
+			ZIndex = 105,
+		}, stage)
+		UIKit.label({
+			AnchorPoint = Vector2.new(0.5, 0),
+			Position = UDim2.new(0.5, 0, 0.8, 0),
+			Size = UDim2.fromOffset(380, 36),
+			Text = cfg.rarity .. "   🫧 +" .. Util.Short(cfg.boost) .. "x",
+			TextColor3 = rarity.color,
+			ZIndex = 105,
+		}, stage)
+		UIKit.label({
+			AnchorPoint = Vector2.new(0.5, 0),
+			Position = UDim2.new(0.5, 0, 0.92, 0),
+			Size = UDim2.fromOffset(300, 26),
+			Text = t("tapToClose"),
+			TextColor3 = Color3.fromRGB(200, 200, 220),
+			ZIndex = 105,
+		}, stage)
+
+		if rarity.order >= Config.Rarities.Rare.order then
+			Effects.Confetti(gui)
+		end
+		overlay.Activated:Connect(close)
+		task.wait(5)
+		close()
+	end)
+end
+
+return Effects
+]]></ProtectedString>
+          </Properties>
+        </Item>
+        <Item class="LocalScript" referent="RBX00000012">
+          <Properties>
+            <string name="Name">Main</string>
+            <ProtectedString name="Source"><![CDATA[--[[
+	Bubble Buddies - Client
+	HUD, windows, hatch animation and visual effects.
+	The client never changes progress by itself: it only asks the server.
+]]
+
+local CollectionService = game:GetService("CollectionService")
+local Players = game:GetService("Players")
+local ProximityPromptService = game:GetService("ProximityPromptService")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local RunService = game:GetService("RunService")
+local TweenService = game:GetService("TweenService")
+local Workspace = game:GetService("Workspace")
+
+local player = Players.LocalPlayer
+local Shared = ReplicatedStorage:WaitForChild("Shared")
+local Config = require(Shared:WaitForChild("Config"))
+local Formulas = require(Shared:WaitForChild("Formulas"))
+local Lang = require(Shared:WaitForChild("Lang"))
+local Util = require(Shared:WaitForChild("Util"))
+local UIKit = require(script.Parent:WaitForChild("UIKit"))
+local Effects = require(script.Parent:WaitForChild("Effects"))
+
+local Remotes = ReplicatedStorage:WaitForChild("Remotes")
+local t = Lang.For(player.LocaleId)
+local make, label, button = UIKit.make, UIKit.label, UIKit.button
+
+local state = {
+	data = nil,
+	giftReadyClock = math.huge,
+	auto = false,
+	lastBlow = 0,
+	selectedPet = nil,
+	openWindow = nil,
+	zone = 1,
+}
+
+local function fmtParams(params)
+	if not params then
+		return nil
+	end
+	local out = {}
+	for key, value in pairs(params) do
+		if type(value) == "number" and key ~= "d" then
+			out[key] = Util.Short(value)
+		else
+			out[key] = value
+		end
+	end
+	return out
+end
+
+------------------------------------------------------------------------
+-- Screen
+------------------------------------------------------------------------
+
+local gui = make("ScreenGui", {
+	Name = "BubbleBuddiesHUD",
+	ResetOnSpawn = false,
+	ZIndexBehavior = Enum.ZIndexBehavior.Sibling,
+}, player:WaitForChild("PlayerGui"))
+
+------------------------------------------------------------------------
+-- Toasts (notifications)
+------------------------------------------------------------------------
+
+local toastHolder = make("Frame", {
+	AnchorPoint = Vector2.new(0.5, 0),
+	Position = UDim2.new(0.5, 0, 0, 8),
+	Size = UDim2.new(0, 560, 0, 220),
+	BackgroundTransparency = 1,
+	ZIndex = 50,
+}, gui)
+make("UIListLayout", {
+	Padding = UDim.new(0, 6),
+	HorizontalAlignment = Enum.HorizontalAlignment.Center,
+	SortOrder = Enum.SortOrder.LayoutOrder,
+}, toastHolder)
+UIKit.autoScale(toastHolder)
+
+local TOAST_COLORS = {
+	info = Color3.fromRGB(90, 170, 255),
+	success = Color3.fromRGB(80, 200, 110),
+	error = Color3.fromRGB(255, 90, 90),
+	coins = Color3.fromRGB(255, 190, 40),
+	full = Color3.fromRGB(255, 120, 60),
+	announce = Color3.fromRGB(190, 90, 255),
+}
+local toastCount = 0
+
+local function toast(text, kind)
+	toastCount = toastCount + 1
+	local frames = {}
+	for _, child in ipairs(toastHolder:GetChildren()) do
+		if child:IsA("Frame") then
+			table.insert(frames, child)
+		end
+	end
+	if #frames >= 4 then
+		table.sort(frames, function(a, b)
+			return a.LayoutOrder < b.LayoutOrder
+		end)
+		frames[1]:Destroy()
+	end
+	local frame = make("Frame", {
+		Size = UDim2.new(1, 0, 0, 44),
+		BackgroundColor3 = TOAST_COLORS[kind] or TOAST_COLORS.info,
+		LayoutOrder = toastCount,
+		ZIndex = 50,
+	}, toastHolder)
+	UIKit.corner(frame, UDim.new(0, 12))
+	UIKit.stroke(frame, 3)
+	local text_ = label({
+		Size = UDim2.new(1, -16, 1, -8),
+		Position = UDim2.fromOffset(8, 4),
+		Text = text,
+		ZIndex = 51,
+	}, frame)
+	local scale = make("UIScale", { Scale = 0.6 }, frame)
+	TweenService:Create(scale, TweenInfo.new(0.25, Enum.EasingStyle.Back), { Scale = 1 }):Play()
+	task.delay(kind == "announce" and 5 or 3, function()
+		if frame.Parent then
+			TweenService:Create(frame, TweenInfo.new(0.3), { BackgroundTransparency = 1 }):Play()
+			TweenService:Create(text_, TweenInfo.new(0.3), { TextTransparency = 1 }):Play()
+			task.wait(0.3)
+			frame:Destroy()
+		end
+	end)
+end
+
+------------------------------------------------------------------------
+-- Stats panel (top left)
+------------------------------------------------------------------------
+
+local statsPanel = make("Frame", {
+	Position = UDim2.fromOffset(10, 10),
+	Size = UDim2.fromOffset(260, 130),
+	BackgroundColor3 = Color3.fromRGB(255, 255, 255),
+	BackgroundTransparency = 0.15,
+}, gui)
+UIKit.corner(statsPanel, UDim.new(0, 18))
+UIKit.stroke(statsPanel, 3)
+UIKit.autoScale(statsPanel)
+
+local coinsLabel = label({
+	Position = UDim2.fromOffset(12, 6),
+	Size = UDim2.new(1, -24, 0, 40),
+	Text = "🪙 0",
+	TextXAlignment = Enum.TextXAlignment.Left,
+	TextColor3 = Color3.fromRGB(255, 200, 40),
+}, statsPanel)
+
+local barBack = make("Frame", {
+	Position = UDim2.fromOffset(12, 50),
+	Size = UDim2.new(1, -24, 0, 36),
+	BackgroundColor3 = Color3.fromRGB(60, 60, 90),
+}, statsPanel)
+UIKit.corner(barBack, UDim.new(0, 12))
+UIKit.stroke(barBack, 2)
+local barFill = make("Frame", {
+	Size = UDim2.fromScale(0, 1),
+	BackgroundColor3 = Color3.fromRGB(90, 200, 255),
+}, barBack)
+UIKit.corner(barFill, UDim.new(0, 12))
+local barText = label({
+	Size = UDim2.fromScale(1, 1),
+	Text = "🫧 0 / 25",
+	ZIndex = 3,
+}, barBack)
+
+local multLabel = label({
+	Position = UDim2.fromOffset(12, 92),
+	Size = UDim2.new(1, -24, 0, 30),
+	Text = "",
+	TextXAlignment = Enum.TextXAlignment.Left,
+	TextColor3 = Color3.fromRGB(150, 120, 255),
+}, statsPanel)
+
+local function refreshStats()
+	local data = state.data
+	if not data then
+		return
+	end
+	coinsLabel.Text = "🪙 " .. Util.Short(data.coins)
+	local capacity = Formulas.Capacity(data)
+	local ratio = math.clamp(data.bubbles / capacity, 0, 1)
+	TweenService:Create(barFill, TweenInfo.new(0.15), { Size = UDim2.fromScale(ratio, 1) }):Play()
+	barFill.BackgroundColor3 = ratio >= 1 and Color3.fromRGB(255, 110, 80) or Color3.fromRGB(90, 200, 255)
+	barText.Text = "🫧 " .. Util.Short(data.bubbles) .. " / " .. Util.Short(capacity)
+	local mult = Formulas.Multiplier(data, state.zone)
+	multLabel.Text = t("multiplier", { n = Util.Short(math.floor(mult * 10) / 10) }) .. "  📍" .. Config.Zones[state.zone].name
+	Effects.SetFull(ratio >= 1)
+end
+
+------------------------------------------------------------------------
+-- Blow button (bottom center)
+------------------------------------------------------------------------
+
+local blowHolder = make("Frame", {
+	AnchorPoint = Vector2.new(0.5, 1),
+	Position = UDim2.new(0.5, 0, 1, -16),
+	Size = UDim2.fromOffset(330, 100),
+	BackgroundTransparency = 1,
+}, gui)
+UIKit.autoScale(blowHolder)
+
+local function blow()
+	local now = os.clock()
+	if now - state.lastBlow < Config.BLOW_COOLDOWN then
+		return
+	end
+	state.lastBlow = now
+	Remotes.Blow:FireServer()
+	local data = state.data
+	if data and data.bubbles < Formulas.Capacity(data) then
+		Effects.BlowBubbles()
+		UIKit.play("Blow")
+		Effects.FloatText(blowHolder, "+" .. Util.Short(Formulas.BlowAmount(data, state.zone)) .. " 🫧")
+	end
+end
+
+local blowButton = button({
+	Size = UDim2.fromOffset(220, 100),
+	Text = "🫧 " .. t("blow"),
+	BackgroundColor3 = Color3.fromRGB(70, 200, 255),
+}, blowHolder, blow)
+
+local autoButton
+autoButton = button({
+	Position = UDim2.fromOffset(232, 25),
+	Size = UDim2.fromOffset(98, 60),
+	Text = "▶ " .. t("auto"),
+	BackgroundColor3 = Color3.fromRGB(150, 150, 170),
+}, blowHolder, function()
+	state.auto = not state.auto
+	autoButton.Text = (state.auto and "⏸ " or "▶ ") .. t("auto")
+	autoButton.BackgroundColor3 = state.auto and Color3.fromRGB(90, 220, 110) or Color3.fromRGB(150, 150, 170)
+end)
+
+-- Gentle pulse so kids know where to tap
+task.spawn(function()
+	local scale = blowButton:FindFirstChildOfClass("UIScale")
+	while blowButton.Parent do
+		if state.data and state.data.totalBubbles < 50 then
+			TweenService:Create(scale, TweenInfo.new(0.4), { Scale = 1.08 }):Play()
+			task.wait(0.4)
+			TweenService:Create(scale, TweenInfo.new(0.4), { Scale = 1 }):Play()
+		end
+		task.wait(0.5)
+	end
+end)
+
+task.spawn(function()
+	while true do
+		task.wait(Config.AUTO_BLOW_INTERVAL)
+		if state.auto then
+			blow()
+		end
+	end
+end)
+
+------------------------------------------------------------------------
+-- Windows
+------------------------------------------------------------------------
+
+local windows = {}
+
+local function closeWindows()
+	for _, window in pairs(windows) do
+		window.frame.Visible = false
+	end
+	state.openWindow = nil
+end
+
+local function createWindow(name, titleText, color)
+	local frame = make("Frame", {
+		Name = name,
+		AnchorPoint = Vector2.new(0.5, 0.5),
+		Position = UDim2.fromScale(0.5, 0.5),
+		Size = UDim2.fromOffset(600, 420),
+		BackgroundColor3 = Color3.fromRGB(250, 248, 255),
+		Visible = false,
+		ZIndex = 10,
+	}, gui)
+	UIKit.corner(frame, UDim.new(0, 22))
+	UIKit.stroke(frame, 4)
+	UIKit.autoScale(frame)
+
+	local header = make("Frame", {
+		Size = UDim2.new(1, 0, 0, 56),
+		BackgroundColor3 = color,
+		ZIndex = 10,
+	}, frame)
+	UIKit.corner(header, UDim.new(0, 22))
+	label({
+		Position = UDim2.fromOffset(16, 6),
+		Size = UDim2.new(1, -90, 1, -12),
+		Text = titleText,
+		TextXAlignment = Enum.TextXAlignment.Left,
+		ZIndex = 11,
+	}, header)
+	button({
+		AnchorPoint = Vector2.new(1, 0),
+		Position = UDim2.new(1, -8, 0, 6),
+		Size = UDim2.fromOffset(56, 44),
+		Text = "✖",
+		BackgroundColor3 = Color3.fromRGB(255, 90, 90),
+		ZIndex = 11,
+	}, header, closeWindows)
+
+	local content = make("Frame", {
+		Position = UDim2.fromOffset(12, 66),
+		Size = UDim2.new(1, -24, 1, -78),
+		BackgroundTransparency = 1,
+		ZIndex = 10,
+	}, frame)
+
+	local window = { frame = frame, content = content }
+	windows[name] = window
+	return window
+end
+
+local renderers = {}
+
+local function openWindow(name)
+	local window = windows[name]
+	if not window then
+		return
+	end
+	if state.openWindow == name then
+		closeWindows()
+		return
+	end
+	closeWindows()
+	window.frame.Visible = true
+	state.openWindow = name
+	local scale = window.frame:FindFirstChildOfClass("UIScale")
+	local target = scale.Scale
+	scale.Scale = target * 0.7
+	TweenService:Create(scale, TweenInfo.new(0.2, Enum.EasingStyle.Back), { Scale = target }):Play()
+	if renderers[name] then
+		renderers[name]()
+	end
+end
+
+local function scrollList(parent, props)
+	local scroll = make("ScrollingFrame", {
+		Size = props.Size,
+		Position = props.Position or UDim2.new(),
+		BackgroundTransparency = 1,
+		BorderSizePixel = 0,
+		ScrollBarThickness = 10,
+		CanvasSize = UDim2.new(),
+		AutomaticCanvasSize = Enum.AutomaticSize.Y,
+		ZIndex = 10,
+	}, parent)
+	return scroll
+end
+
+local function clearChildren(parent, keepClass)
+	for _, child in ipairs(parent:GetChildren()) do
+		if not child:IsA(keepClass or "UIListLayout") and not child:IsA("UIGridLayout") and not child:IsA("UIPadding") then
+			child:Destroy()
+		end
+	end
+end
+
+------------------------------------------------------------------------
+-- Shop window
+------------------------------------------------------------------------
+
+local shop = createWindow("Shop", t("shopTitle"), Color3.fromRGB(255, 170, 60))
+local shopColumns = {}
+for i, key in ipairs({ "wands", "jars" }) do
+	label({
+		Position = UDim2.new((i - 1) * 0.5, 4, 0, 0),
+		Size = UDim2.new(0.5, -8, 0, 34),
+		Text = t(key),
+		TextColor3 = Color3.fromRGB(255, 255, 255),
+		ZIndex = 11,
+	}, shop.content)
+	local scroll = scrollList(shop.content, {
+		Position = UDim2.new((i - 1) * 0.5, 4, 0, 40),
+		Size = UDim2.new(0.5, -8, 1, -40),
+	})
+	make("UIListLayout", { Padding = UDim.new(0, 6), SortOrder = Enum.SortOrder.LayoutOrder }, scroll)
+	make("UIPadding", { PaddingRight = UDim.new(0, 12), PaddingTop = UDim.new(0, 4), PaddingLeft = UDim.new(0, 4) }, scroll)
+	shopColumns[key] = scroll
+end
+
+local function shopRow(parent, order, name, statText, price, status, onBuy)
+	local row = make("Frame", {
+		Size = UDim2.new(1, 0, 0, 62),
+		BackgroundColor3 = status == "owned" and Color3.fromRGB(210, 245, 215) or Color3.fromRGB(235, 235, 250),
+		LayoutOrder = order,
+		ZIndex = 11,
+	}, parent)
+	UIKit.corner(row, UDim.new(0, 12))
+	UIKit.stroke(row, 2)
+	label({
+		Position = UDim2.fromOffset(8, 4),
+		Size = UDim2.new(1, -110, 0, 30),
+		Text = name,
+		TextXAlignment = Enum.TextXAlignment.Left,
+		ZIndex = 12,
+	}, row)
+	label({
+		Position = UDim2.fromOffset(8, 34),
+		Size = UDim2.new(1, -110, 0, 22),
+		Text = statText,
+		TextXAlignment = Enum.TextXAlignment.Left,
+		TextColor3 = Color3.fromRGB(120, 220, 255),
+		ZIndex = 12,
+	}, row)
+	if status == "owned" then
+		label({
+			AnchorPoint = Vector2.new(1, 0.5),
+			Position = UDim2.new(1, -8, 0.5, 0),
+			Size = UDim2.fromOffset(92, 44),
+			Text = t("owned"),
+			TextColor3 = Color3.fromRGB(80, 200, 110),
+			ZIndex = 12,
+		}, row)
+	elseif status == "next" then
+		button({
+			AnchorPoint = Vector2.new(1, 0.5),
+			Position = UDim2.new(1, -8, 0.5, 0),
+			Size = UDim2.fromOffset(96, 46),
+			Text = "🪙" .. Util.Short(price),
+			BackgroundColor3 = (state.data.coins >= price) and Color3.fromRGB(80, 210, 110) or Color3.fromRGB(170, 170, 190),
+			ZIndex = 12,
+		}, row, onBuy)
+	else
+		label({
+			AnchorPoint = Vector2.new(1, 0.5),
+			Position = UDim2.new(1, -8, 0.5, 0),
+			Size = UDim2.fromOffset(92, 40),
+			Text = "🔒 " .. Util.Short(price),
+			TextColor3 = Color3.fromRGB(200, 200, 210),
+			ZIndex = 12,
+		}, row)
+	end
+end
+
+renderers.Shop = function()
+	local data = state.data
+	if not data then
+		return
+	end
+	clearChildren(shopColumns.wands)
+	clearChildren(shopColumns.jars)
+	for i, wand in ipairs(Config.Wands) do
+		local status = (i <= data.wand) and "owned" or ((i == data.wand + 1) and "next" or "locked")
+		shopRow(shopColumns.wands, i, "🪄 " .. wand.name, t("power", { n = Util.Short(wand.power) }), wand.price, status, function()
+			Remotes.BuyWand:FireServer(i)
+		end)
+	end
+	for i, bottle in ipairs(Config.Bottles) do
+		local status = (i <= data.bottle) and "owned" or ((i == data.bottle + 1) and "next" or "locked")
+		shopRow(shopColumns.jars, i, "🫙 " .. bottle.name, t("capacity", { n = Util.Short(bottle.capacity) }), bottle.price, status, function()
+			Remotes.BuyBottle:FireServer(i)
+		end)
+	end
+end
+
+------------------------------------------------------------------------
+-- Pets window
+------------------------------------------------------------------------
+
+local petsWin = createWindow("Pets", t("petsTitle"), Color3.fromRGB(120, 200, 120))
+local petsInfo = label({
+	Size = UDim2.new(0.6, 0, 0, 34),
+	Text = "",
+	TextXAlignment = Enum.TextXAlignment.Left,
+	ZIndex = 11,
+}, petsWin.content)
+button({
+	AnchorPoint = Vector2.new(1, 0),
+	Position = UDim2.new(1, 0, 0, 0),
+	Size = UDim2.fromOffset(190, 40),
+	Text = t("equipBest"),
+	BackgroundColor3 = Color3.fromRGB(255, 190, 40),
+	ZIndex = 11,
+}, petsWin.content, function()
+	Remotes.EquipBest:FireServer()
+end)
+
+local petGrid = scrollList(petsWin.content, {
+	Position = UDim2.fromOffset(0, 46),
+	Size = UDim2.new(1, -190, 1, -46),
+})
+make("UIGridLayout", {
+	CellSize = UDim2.fromOffset(84, 100),
+	CellPadding = UDim2.fromOffset(6, 6),
+	SortOrder = Enum.SortOrder.LayoutOrder,
+}, petGrid)
+make("UIPadding", { PaddingTop = UDim.new(0, 4), PaddingLeft = UDim.new(0, 4) }, petGrid)
+
+local petDetail = make("Frame", {
+	AnchorPoint = Vector2.new(1, 0),
+	Position = UDim2.new(1, 0, 0, 46),
+	Size = UDim2.new(0, 180, 1, -46),
+	BackgroundColor3 = Color3.fromRGB(235, 235, 250),
+	ZIndex = 11,
+}, petsWin.content)
+UIKit.corner(petDetail, UDim.new(0, 14))
+UIKit.stroke(petDetail, 2)
+
+local function renderPetDetail()
+	clearChildren(petDetail, "UICorner")
+	if not petDetail:FindFirstChildOfClass("UIStroke") then
+		UIKit.stroke(petDetail, 2)
+	end
+	local data = state.data
+	local pet = data and state.selectedPet and Formulas.FindPet(data, state.selectedPet)
+	if not pet then
+		label({
+			Position = UDim2.fromOffset(10, 10),
+			Size = UDim2.new(1, -20, 0, 80),
+			Text = "👈 🐾",
+			ZIndex = 12,
+		}, petDetail)
+		return
+	end
+	local cfg = Config.Pets[pet.id]
+	local rarityColor = Config.Rarities[cfg.rarity].color
+	local holder = make("Frame", {
+		Position = UDim2.fromOffset(0, 10),
+		Size = UDim2.new(1, 0, 0, 90),
+		BackgroundTransparency = 1,
+		ZIndex = 12,
+	}, petDetail)
+	local icon = UIKit.petIcon(cfg, rarityColor, holder, UDim2.fromOffset(84, 84))
+	icon.AnchorPoint = Vector2.new(0.5, 0)
+	icon.Position = UDim2.fromScale(0.5, 0)
+	icon.ZIndex = 12
+	label({ Position = UDim2.fromOffset(6, 104), Size = UDim2.new(1, -12, 0, 30), Text = cfg.name, ZIndex = 12 }, petDetail)
+	label({ Position = UDim2.fromOffset(6, 134), Size = UDim2.new(1, -12, 0, 24), Text = cfg.rarity, TextColor3 = rarityColor, ZIndex = 12 }, petDetail)
+	label({ Position = UDim2.fromOffset(6, 160), Size = UDim2.new(1, -12, 0, 26), Text = "🫧 " .. t("boost", { n = Util.Short(cfg.boost) }), TextColor3 = Color3.fromRGB(120, 220, 255), ZIndex = 12 }, petDetail)
+	local equipped = Formulas.IsEquipped(data, pet.uid)
+	button({
+		Position = UDim2.fromOffset(10, 194),
+		Size = UDim2.new(1, -20, 0, 44),
+		Text = equipped and t("unequip") or t("equip"),
+		BackgroundColor3 = equipped and Color3.fromRGB(255, 160, 60) or Color3.fromRGB(80, 210, 110),
+		ZIndex = 12,
+	}, petDetail, function()
+		if equipped then
+			Remotes.UnequipPet:FireServer(pet.uid)
+		else
+			Remotes.EquipPet:FireServer(pet.uid)
+		end
+	end)
+	button({
+		Position = UDim2.fromOffset(10, 246),
+		Size = UDim2.new(1, -20, 0, 36),
+		Text = "🗑 " .. t("delete"),
+		BackgroundColor3 = Color3.fromRGB(255, 90, 90),
+		ZIndex = 12,
+	}, petDetail, function()
+		Remotes.DeletePet:FireServer(pet.uid)
+		state.selectedPet = nil
+	end)
+end
+
+renderers.Pets = function()
+	local data = state.data
+	if not data then
+		return
+	end
+	petsInfo.Text = "🐾 " .. t("petsCount", { n = #data.pets, max = Config.MAX_PETS })
+		.. "   ✔ " .. t("slots", { n = #data.equipped, max = Formulas.EquipSlots(data) })
+	clearChildren(petGrid)
+	for order, pet in ipairs(Formulas.SortPets(data.pets)) do
+		local cfg = Config.Pets[pet.id]
+		local rarityColor = Config.Rarities[cfg.rarity].color
+		local equipped = Formulas.IsEquipped(data, pet.uid)
+		local card = make("TextButton", {
+			Text = "",
+			AutoButtonColor = true,
+			BackgroundColor3 = (state.selectedPet == pet.uid) and Color3.fromRGB(255, 240, 180) or Color3.fromRGB(240, 240, 255),
+			LayoutOrder = (equipped and 0 or 1000) + order,
+			ZIndex = 11,
+		}, petGrid)
+		UIKit.corner(card, UDim.new(0, 12))
+		UIKit.stroke(card, 3, rarityColor)
+		local icon = UIKit.petIcon(cfg, rarityColor, card, UDim2.fromOffset(52, 52))
+		icon.AnchorPoint = Vector2.new(0.5, 0)
+		icon.Position = UDim2.new(0.5, 0, 0, 6)
+		icon.ZIndex = 12
+		label({ Position = UDim2.new(0, 2, 0, 62), Size = UDim2.new(1, -4, 0, 16), Text = cfg.name, ZIndex = 12 }, card)
+		label({ Position = UDim2.new(0, 2, 0, 79), Size = UDim2.new(1, -4, 0, 16), Text = t("boost", { n = Util.Short(cfg.boost) }), TextColor3 = Color3.fromRGB(120, 220, 255), ZIndex = 12 }, card)
+		if equipped then
+			label({ Position = UDim2.fromOffset(2, 2), Size = UDim2.fromOffset(24, 24), Text = "✔", TextColor3 = Color3.fromRGB(80, 230, 110), ZIndex = 13 }, card)
+		end
+		card.Activated:Connect(function()
+			UIKit.play("Click")
+			state.selectedPet = pet.uid
+			renderers.Pets()
+		end)
+	end
+	renderPetDetail()
+end
+
+------------------------------------------------------------------------
+-- Rebirth window
+------------------------------------------------------------------------
+
+local rebirthWin = createWindow("Rebirth", t("rebirthTitle"), Color3.fromRGB(170, 110, 255))
+local rebirthDesc = label({ Size = UDim2.new(1, 0, 0, 90), Text = "", TextColor3 = Color3.fromRGB(255, 255, 255), ZIndex = 11 }, rebirthWin.content)
+local rebirthMultText = label({ Position = UDim2.fromOffset(0, 100), Size = UDim2.new(1, 0, 0, 60), Text = "", TextColor3 = Color3.fromRGB(190, 140, 255), ZIndex = 11 }, rebirthWin.content)
+local rebirthBarBack = make("Frame", { Position = UDim2.new(0.1, 0, 0, 176), Size = UDim2.new(0.8, 0, 0, 40), BackgroundColor3 = Color3.fromRGB(60, 60, 90), ZIndex = 11 }, rebirthWin.content)
+UIKit.corner(rebirthBarBack, UDim.new(0, 12))
+UIKit.stroke(rebirthBarBack, 2)
+local rebirthBarFill = make("Frame", { Size = UDim2.fromScale(0, 1), BackgroundColor3 = Color3.fromRGB(190, 120, 255), ZIndex = 12 }, rebirthBarBack)
+UIKit.corner(rebirthBarFill, UDim.new(0, 12))
+local rebirthPriceText = label({ Size = UDim2.fromScale(1, 1), Text = "", ZIndex = 13 }, rebirthBarBack)
+button({
+	AnchorPoint = Vector2.new(0.5, 0),
+	Position = UDim2.new(0.5, 0, 0, 236),
+	Size = UDim2.fromOffset(260, 70),
+	Text = "🌀 " .. t("rebirthBtn"),
+	BackgroundColor3 = Color3.fromRGB(170, 110, 255),
+	ZIndex = 11,
+}, rebirthWin.content, function()
+	Remotes.Rebirth:FireServer()
+end)
+
+renderers.Rebirth = function()
+	local data = state.data
+	if not data then
+		return
+	end
+	local nextMult = Formulas.RebirthMult(data.rebirths + 1)
+	local price = Formulas.RebirthPrice(data.rebirths)
+	rebirthDesc.Text = t("rebirthDesc", { n = nextMult })
+	rebirthMultText.Text = "x" .. Formulas.RebirthMult(data.rebirths) .. "  ➜  x" .. nextMult
+	rebirthBarFill.Size = UDim2.fromScale(math.clamp(data.coins / price, 0, 1), 1)
+	rebirthPriceText.Text = "🪙 " .. Util.Short(data.coins) .. " / " .. Util.Short(price)
+end
+
+------------------------------------------------------------------------
+-- Codes window
+------------------------------------------------------------------------
+
+local codesWin = createWindow("Codes", t("codesTitle"), Color3.fromRGB(255, 110, 170))
+local codeBox = make("TextBox", {
+	AnchorPoint = Vector2.new(0.5, 0),
+	Position = UDim2.new(0.5, 0, 0, 30),
+	Size = UDim2.new(0.8, 0, 0, 64),
+	PlaceholderText = t("codesHint"),
+	Text = "",
+	ClearTextOnFocus = false,
+	Font = UIKit.FONT,
+	TextScaled = true,
+	TextColor3 = UIKit.DARK,
+	BackgroundColor3 = Color3.new(1, 1, 1),
+	ZIndex = 11,
+}, codesWin.content)
+UIKit.corner(codeBox, UDim.new(0, 14))
+UIKit.stroke(codeBox, 3)
+local codeResult = label({
+	AnchorPoint = Vector2.new(0.5, 0),
+	Position = UDim2.new(0.5, 0, 0, 200),
+	Size = UDim2.new(0.9, 0, 0, 44),
+	Text = "",
+	ZIndex = 11,
+}, codesWin.content)
+local redeeming = false
+button({
+	AnchorPoint = Vector2.new(0.5, 0),
+	Position = UDim2.new(0.5, 0, 0, 112),
+	Size = UDim2.fromOffset(220, 66),
+	Text = "🎟️ " .. t("redeem"),
+	BackgroundColor3 = Color3.fromRGB(255, 110, 170),
+	ZIndex = 11,
+}, codesWin.content, function()
+	if redeeming or codeBox.Text == "" then
+		return
+	end
+	redeeming = true
+	local ok, success, key = pcall(function()
+		return Remotes.RedeemCode:InvokeServer(codeBox.Text)
+	end)
+	redeeming = false
+	if ok then
+		codeResult.Text = t(key)
+		codeResult.TextColor3 = success and Color3.fromRGB(80, 220, 110) or Color3.fromRGB(255, 90, 90)
+		if success then
+			codeBox.Text = ""
+			Effects.Confetti(gui)
+		end
+	end
+end)
+
+------------------------------------------------------------------------
+-- Zones window
+------------------------------------------------------------------------
+
+local zonesWin = createWindow("Zones", t("zonesTitle"), Color3.fromRGB(80, 170, 255))
+local zoneList = scrollList(zonesWin.content, { Size = UDim2.fromScale(1, 1) })
+make("UIListLayout", { Padding = UDim.new(0, 8), SortOrder = Enum.SortOrder.LayoutOrder }, zoneList)
+make("UIPadding", { PaddingRight = UDim.new(0, 14), PaddingTop = UDim.new(0, 4), PaddingLeft = UDim.new(0, 4) }, zoneList)
+
+renderers.Zones = function()
+	local data = state.data
+	if not data then
+		return
+	end
+	clearChildren(zoneList)
+	for i, zone in ipairs(Config.Zones) do
+		local row = make("Frame", {
+			Size = UDim2.new(1, 0, 0, 66),
+			BackgroundColor3 = zone.ground,
+			LayoutOrder = i,
+			ZIndex = 11,
+		}, zoneList)
+		UIKit.corner(row, UDim.new(0, 14))
+		UIKit.stroke(row, 3)
+		label({
+			Position = UDim2.fromOffset(12, 6),
+			Size = UDim2.new(1, -150, 1, -12),
+			Text = zone.name .. "   🫧 x" .. zone.mult,
+			TextXAlignment = Enum.TextXAlignment.Left,
+			ZIndex = 12,
+		}, row)
+		local unlocked = i <= data.maxZone
+		local isNext = i == data.maxZone + 1
+		button({
+			AnchorPoint = Vector2.new(1, 0.5),
+			Position = UDim2.new(1, -8, 0.5, 0),
+			Size = UDim2.fromOffset(128, 50),
+			Text = unlocked and ("🚀 " .. t("teleport")) or t("locked", { n = Util.Short(zone.price) }),
+			BackgroundColor3 = unlocked and Color3.fromRGB(80, 210, 110) or (isNext and Color3.fromRGB(255, 190, 40) or Color3.fromRGB(160, 160, 180)),
+			ZIndex = 12,
+		}, row, function()
+			if unlocked then
+				Remotes.Teleport:FireServer(i)
+				closeWindows()
+			elseif isNext then
+				Remotes.UnlockZone:FireServer(i)
+			end
+		end)
+	end
+end
+
+------------------------------------------------------------------------
+-- Menu buttons (left side)
+------------------------------------------------------------------------
+
+local menu = make("Frame", {
+	AnchorPoint = Vector2.new(0, 0.5),
+	Position = UDim2.new(0, 10, 0.5, 20),
+	Size = UDim2.fromOffset(186, 286),
+	BackgroundTransparency = 1,
+}, gui)
+make("UIGridLayout", {
+	CellSize = UDim2.fromOffset(88, 88),
+	CellPadding = UDim2.fromOffset(10, 10),
+	SortOrder = Enum.SortOrder.LayoutOrder,
+}, menu)
+UIKit.autoScale(menu)
+
+local function menuButton(order, emoji, text, color, onClick)
+	local b = button({
+		Text = "",
+		BackgroundColor3 = color,
+		LayoutOrder = order,
+	}, menu, onClick)
+	local icon = label({ Size = UDim2.new(1, 0, 0.62, 0), Text = emoji }, b)
+	local caption = label({ Position = UDim2.fromScale(0, 0.62), Size = UDim2.new(1, 0, 0.38, 0), Text = text }, b)
+	return b, icon, caption
+end
+
+menuButton(1, "🛒", t("shop"), Color3.fromRGB(255, 170, 60), function() openWindow("Shop") end)
+menuButton(2, "🐾", t("pets"), Color3.fromRGB(120, 200, 120), function() openWindow("Pets") end)
+menuButton(3, "🌀", t("rebirth"), Color3.fromRGB(170, 110, 255), function() openWindow("Rebirth") end)
+menuButton(4, "🗺️", t("zones"), Color3.fromRGB(80, 170, 255), function() openWindow("Zones") end)
+menuButton(5, "🎟️", t("codes"), Color3.fromRGB(255, 110, 170), function() openWindow("Codes") end)
+local giftButton, _, giftCaption = menuButton(6, "🎁", t("gift"), Color3.fromRGB(255, 90, 90), function()
+	if os.clock() >= state.giftReadyClock then
+		Remotes.ClaimGift:FireServer()
+		state.giftReadyClock = math.huge
+	end
+end)
+
+-- Gift countdown
+task.spawn(function()
+	local scale = giftButton:FindFirstChildOfClass("UIScale")
+	while true do
+		local left = state.giftReadyClock - os.clock()
+		if left <= 0 then
+			giftCaption.Text = t("giftReady")
+			TweenService:Create(scale, TweenInfo.new(0.3), { Scale = 1.1 }):Play()
+			task.wait(0.3)
+			TweenService:Create(scale, TweenInfo.new(0.3), { Scale = 1 }):Play()
+			task.wait(0.3)
+		else
+			giftCaption.Text = (left == math.huge) and t("gift") or Util.Time(left)
+			task.wait(0.5)
+		end
+	end
+end)
+
+------------------------------------------------------------------------
+-- World: gates, prompts, coins, rainbow pets, current zone
+------------------------------------------------------------------------
+
+local function refreshGates()
+	local data = state.data
+	if not data then
+		return
+	end
+	for _, gate in ipairs(CollectionService:GetTagged("Gate")) do
+		local open = (gate:GetAttribute("Zone") or 99) <= data.maxZone
+		gate.CanCollide = not open
+		gate.Transparency = open and 1 or 0.2
+		for _, child in ipairs(gate:GetDescendants()) do
+			if child:IsA("BillboardGui") or child:IsA("ProximityPrompt") then
+				child.Enabled = not open
+			end
+		end
+	end
+end
+
+local function localizePrompt(prompt)
+	local key = prompt:GetAttribute("ActionKey")
+	if key then
+		prompt.ActionText = t(key)
+	end
+end
+
+for _, descendant in ipairs(Workspace:GetDescendants()) do
+	if descendant:IsA("ProximityPrompt") then
+		localizePrompt(descendant)
+	end
+end
+Workspace.DescendantAdded:Connect(function(descendant)
+	if descendant:IsA("ProximityPrompt") then
+		localizePrompt(descendant)
+	end
+end)
+
+ProximityPromptService.PromptTriggered:Connect(function(prompt)
+	local action = prompt:GetAttribute("Action")
+	if action == "Shop" then
+		openWindow("Shop")
+	elseif action == "Rebirth" then
+		openWindow("Rebirth")
+	end
+end)
+
+local rainbowParts = {}
+local function trackRainbow(descendant)
+	if descendant:IsA("BasePart") and descendant:GetAttribute("Rainbow") then
+		rainbowParts[descendant] = true
+	end
+end
+for _, descendant in ipairs(Workspace:GetDescendants()) do
+	trackRainbow(descendant)
+end
+Workspace.DescendantAdded:Connect(trackRainbow)
+Workspace.DescendantRemoving:Connect(function(descendant)
+	rainbowParts[descendant] = nil
+end)
+
+-- Works with StreamingEnabled too: parts are tracked as they arrive
+local coinBase = {}
+local coinCount = 0
+local function trackCoin(coin)
+	if coin:IsA("BasePart") and not coinBase[coin] then
+		coinCount = coinCount + 1
+		coinBase[coin] = { position = coin.Position, phase = coinCount }
+	end
+end
+for _, coin in ipairs(CollectionService:GetTagged("Coin")) do
+	trackCoin(coin)
+end
+CollectionService:GetInstanceAddedSignal("Coin"):Connect(trackCoin)
+CollectionService:GetInstanceRemovedSignal("Coin"):Connect(function(coin)
+	coinBase[coin] = nil
+end)
+CollectionService:GetInstanceAddedSignal("Gate"):Connect(function()
+	refreshGates()
+end)
+
+RunService.Heartbeat:Connect(function()
+	local now = os.clock()
+	for coin, info in pairs(coinBase) do
+		coin.CFrame = CFrame.new(info.position + Vector3.new(0, math.sin(now * 2 + info.phase) * 0.5, 0))
+			* CFrame.Angles(0, now * 2 + info.phase, 0)
+	end
+	local hue = (now * 0.3) % 1
+	for p in pairs(rainbowParts) do
+		p.Color = Color3.fromHSV(hue, 0.6, 1)
+	end
+end)
+
+task.spawn(function()
+	while true do
+		task.wait(0.5)
+		local character = player.Character
+		local root = character and character:FindFirstChild("HumanoidRootPart")
+		if root and state.data then
+			local zone = Formulas.EffectiveZone(state.data, root.Position)
+			if zone ~= state.zone then
+				state.zone = zone
+				refreshStats()
+			end
+		end
+	end
+end)
+
+------------------------------------------------------------------------
+-- Server events
+------------------------------------------------------------------------
+
+Remotes.Data.OnClientEvent:Connect(function(data, extra)
+	state.data = data
+	if extra and extra.giftReadyAt and extra.serverTime then
+		state.giftReadyClock = os.clock() + (extra.giftReadyAt - extra.serverTime)
+	end
+	refreshStats()
+	refreshGates()
+	if state.openWindow and renderers[state.openWindow] then
+		renderers[state.openWindow]()
+	end
+end)
+
+Remotes.Stats.OnClientEvent:Connect(function(coinsValue, bubbles, totalBubbles)
+	if not state.data then
+		return
+	end
+	state.data.coins = coinsValue
+	state.data.bubbles = bubbles
+	state.data.totalBubbles = totalBubbles
+	refreshStats()
+	if state.openWindow == "Rebirth" or state.openWindow == "Shop" then
+		renderers[state.openWindow]()
+	end
+end)
+
+Remotes.Notify.OnClientEvent:Connect(function(key, params, kind)
+	toast(t(key, fmtParams(params)), kind)
+	if kind == "coins" then
+		Effects.CoinBurst(statsPanel)
+	end
+end)
+
+Remotes.Announce.OnClientEvent:Connect(function(key, params)
+	toast(t(key, fmtParams(params)), "announce")
+end)
+
+Remotes.HatchResult.OnClientEvent:Connect(function(petId, zoneIndex)
+	closeWindows()
+	local egg = nil
+	for _, e in ipairs(Config.Eggs) do
+		if e.zone == zoneIndex then
+			egg = e
+		end
+	end
+	Effects.Hatch(gui, petId, egg and egg.color or Color3.fromRGB(255, 215, 0), t)
+end)
+
+Remotes:WaitForChild("Ready"):FireServer()
+]]></ProtectedString>
+          </Properties>
+        </Item>
+        <Item class="ModuleScript" referent="RBX00000013">
+          <Properties>
+            <string name="Name">UIKit</string>
+            <ProtectedString name="Source"><![CDATA[--[[
+	Bubble Buddies - UIKit
+	Tiny helpers to build big, round, colorful, touch-friendly UI.
+]]
+
+local TweenService = game:GetService("TweenService")
+local Workspace = game:GetService("Workspace")
+local SoundService = game:GetService("SoundService")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+
+local Config = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("Config"))
+
+local UIKit = {}
+
+UIKit.FONT = Enum.Font.FredokaOne
+UIKit.DARK = Color3.fromRGB(35, 30, 60)
+
+function UIKit.make(className, props, parent)
+	local inst = Instance.new(className)
+	for prop, value in pairs(props or {}) do
+		inst[prop] = value
+	end
+	if parent then
+		inst.Parent = parent
+	end
+	return inst
+end
+
+function UIKit.corner(parent, radius)
+	return UIKit.make("UICorner", { CornerRadius = radius or UDim.new(0, 16) }, parent)
+end
+
+function UIKit.stroke(parent, thickness, color)
+	return UIKit.make("UIStroke", {
+		Thickness = thickness or 3,
+		Color = color or UIKit.DARK,
+		ApplyStrokeMode = Enum.ApplyStrokeMode.Border,
+	}, parent)
+end
+
+function UIKit.textStroke(parent, thickness)
+	return UIKit.make("UIStroke", { Thickness = thickness or 2, Color = UIKit.DARK }, parent)
+end
+
+function UIKit.label(props, parent)
+	props.BackgroundTransparency = props.BackgroundTransparency or 1
+	props.Font = props.Font or UIKit.FONT
+	props.TextColor3 = props.TextColor3 or Color3.new(1, 1, 1)
+	if props.TextScaled == nil then
+		props.TextScaled = true
+	end
+	local label = UIKit.make("TextLabel", props, parent)
+	UIKit.textStroke(label, 2)
+	return label
+end
+
+-- Sounds
+local sounds = {}
+for name, id in pairs(Config.Sounds) do
+	if id ~= "" then
+		sounds[name] = UIKit.make("Sound", { SoundId = id, Volume = 0.4 }, SoundService)
+	end
+end
+
+function UIKit.play(name)
+	local sound = sounds[name]
+	if sound then
+		pcall(function()
+			SoundService:PlayLocalSound(sound)
+		end)
+	end
+end
+
+-- A chunky button that squishes when pressed
+function UIKit.button(props, parent, onClick)
+	local color = props.BackgroundColor3 or Color3.fromRGB(90, 200, 255)
+	props.BackgroundColor3 = color
+	props.Font = props.Font or UIKit.FONT
+	props.TextColor3 = props.TextColor3 or Color3.new(1, 1, 1)
+	props.AutoButtonColor = false
+	if props.TextScaled == nil then
+		props.TextScaled = true
+	end
+	local button = UIKit.make("TextButton", props, parent)
+	UIKit.corner(button, UDim.new(0, 14))
+	UIKit.stroke(button, 3)
+	UIKit.textStroke(button, 2)
+	UIKit.make("UIGradient", {
+		Color = ColorSequence.new(Color3.new(1, 1, 1), Color3.fromRGB(200, 200, 200)),
+		Rotation = 90,
+	}, button)
+	UIKit.make("UIPadding", {
+		PaddingLeft = UDim.new(0, 6), PaddingRight = UDim.new(0, 6),
+		PaddingTop = UDim.new(0, 4), PaddingBottom = UDim.new(0, 4),
+	}, button)
+	local scale = UIKit.make("UIScale", { Scale = 1 }, button)
+	button.MouseButton1Down:Connect(function()
+		TweenService:Create(scale, TweenInfo.new(0.06), { Scale = 0.92 }):Play()
+	end)
+	local function release()
+		TweenService:Create(scale, TweenInfo.new(0.12, Enum.EasingStyle.Back), { Scale = 1 }):Play()
+	end
+	button.MouseButton1Up:Connect(release)
+	button.MouseLeave:Connect(release)
+	if onClick then
+		button.Activated:Connect(function()
+			UIKit.play("Click")
+			onClick()
+		end)
+	end
+	return button
+end
+
+-- Scale a top-level frame with the screen size (phones, tablets, PCs)
+local scaled = {}
+local function updateScales()
+	local camera = Workspace.CurrentCamera
+	if not camera then
+		return
+	end
+	local size = camera.ViewportSize
+	local value = math.clamp(math.min(size.X / 1100, size.Y / 650), 0.55, 1.25)
+	for _, uiScale in ipairs(scaled) do
+		uiScale.Scale = value
+	end
+end
+
+function UIKit.autoScale(frame)
+	local uiScale = UIKit.make("UIScale", {}, frame)
+	table.insert(scaled, uiScale)
+	updateScales()
+	return uiScale
+end
+
+task.spawn(function()
+	while not Workspace.CurrentCamera do
+		task.wait()
+	end
+	Workspace.CurrentCamera:GetPropertyChangedSignal("ViewportSize"):Connect(updateScales)
+	updateScales()
+end)
+
+-- A round pet face for the UI
+function UIKit.petIcon(petConfig, rarityColor, parent, size)
+	local circle = UIKit.make("Frame", {
+		Size = size or UDim2.fromScale(0.7, 0.7),
+		BackgroundColor3 = petConfig.color,
+		BorderSizePixel = 0,
+	}, parent)
+	UIKit.make("UIAspectRatioConstraint", { AspectRatio = 1 }, circle)
+	UIKit.corner(circle, UDim.new(1, 0))
+	UIKit.stroke(circle, 3, rarityColor)
+	for _, x in ipairs({ 0.3, 0.7 }) do
+		local eye = UIKit.make("Frame", {
+			AnchorPoint = Vector2.new(0.5, 0.5),
+			Position = UDim2.fromScale(x, 0.45),
+			Size = UDim2.fromScale(0.16, 0.16),
+			BackgroundColor3 = Color3.fromRGB(25, 25, 35),
+			BorderSizePixel = 0,
+		}, circle)
+		UIKit.corner(eye, UDim.new(1, 0))
+		local shine = UIKit.make("Frame", {
+			Position = UDim2.fromScale(0.15, 0.15),
+			Size = UDim2.fromScale(0.35, 0.35),
+			BackgroundColor3 = Color3.new(1, 1, 1),
+			BorderSizePixel = 0,
+		}, eye)
+		UIKit.corner(shine, UDim.new(1, 0))
+	end
+	local mouth = UIKit.make("Frame", {
+		AnchorPoint = Vector2.new(0.5, 0.5),
+		Position = UDim2.fromScale(0.5, 0.68),
+		Size = UDim2.fromScale(0.2, 0.08),
+		BackgroundColor3 = Color3.fromRGB(25, 25, 35),
+		BorderSizePixel = 0,
+	}, circle)
+	UIKit.corner(mouth, UDim.new(1, 0))
+	return circle
+end
+
+return UIKit
+]]></ProtectedString>
+          </Properties>
+        </Item>
+      </Item>
+    </Item>
+  </Item>
+</roblox>

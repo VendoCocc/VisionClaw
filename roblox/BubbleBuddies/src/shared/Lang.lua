@@ -1,0 +1,166 @@
+--[[
+	Bubble Buddies - Lang
+	English for everyone, Italian for players whose Roblox language is Italian.
+	Add a language by copying the "en" table.
+]]
+
+local Util = require(script.Parent.Util)
+
+local Strings = {}
+
+Strings.en = {
+	-- HUD
+	blow = "BLOW!",
+	auto = "AUTO",
+	shop = "Shop",
+	pets = "Pets",
+	rebirth = "Rebirth",
+	codes = "Codes",
+	zones = "Zones",
+	gift = "Gift",
+	giftReady = "OPEN!",
+	multiplier = "x{n} bubbles",
+	-- Prompts
+	promptHatch = "Hatch",
+	promptShop = "Open Shop",
+	promptUnlock = "Unlock",
+	promptChest = "Open Chest",
+	promptRebirth = "Rebirth",
+	-- Notifications
+	welcome = "Welcome to Bubble Buddies! Tap BLOW to make bubbles 🫧",
+	welcomeBack = "Welcome back! 🫧",
+	full = "Your jar is full! Follow the arrow to SELL 💰",
+	sold = "+{n} 🪙",
+	notEnough = "You need {n} 🪙",
+	bought = "You got the {item}! ✨",
+	zoneUnlocked = "{zone} is open! 🎉",
+	unlockPrev = "Open {zone} first!",
+	zoneLocked = "This zone is locked 🔒",
+	invFull = "Your pet bag is full! Delete some pets 🐾",
+	slotsFull = "All pet slots are full ({n})",
+	rebirthDone = "REBIRTH! Now x{n} bubbles forever! 🌀",
+	codeOk = "Code worked! 🎉",
+	codeBad = "That code doesn't exist 🤔",
+	codeUsed = "You already used this code",
+	giftGot = "Gift: +{n} 🪙 🎁",
+	daily = "Day {d} reward: +{n} 🪙 📅",
+	chestGot = "Treasure! +{n} 🪙 🏆",
+	chestWait = "The chest is ready in {t} ⏳",
+	coinPick = "+{n} 🪙",
+	noSave = "Your progress can't be saved right now 😢",
+	announceHatch = "⭐ {player} hatched a {rarity} {pet}! ⭐",
+	announceRebirth = "🌀 {player} did a REBIRTH! (x{n}) 🌀",
+	newPet = "New pet: {pet}!",
+	deleted = "Pet deleted",
+	-- Windows
+	shopTitle = "🛒 Shop",
+	wands = "🪄 Wands",
+	jars = "🫙 Jars",
+	buy = "Buy",
+	owned = "✔",
+	power = "{n} per blow",
+	capacity = "Holds {n}",
+	petsTitle = "🐾 My Pets",
+	equipBest = "⭐ Equip Best",
+	equip = "Equip",
+	unequip = "Unequip",
+	delete = "Delete",
+	petsCount = "{n}/{max} pets",
+	slots = "Equipped {n}/{max}",
+	boost = "+{n}x",
+	rebirthTitle = "🌀 Rebirth",
+	rebirthDesc = "Start over and get x{n} bubbles FOREVER!\nYou keep your pets and zones.",
+	rebirthPrice = "Price: {n} 🪙",
+	rebirthBtn = "REBIRTH!",
+	codesTitle = "🎟️ Codes",
+	codesHint = "Type a code here",
+	redeem = "Use",
+	zonesTitle = "🗺️ Zones",
+	teleport = "Go!",
+	locked = "🔒 {n} 🪙",
+	tapToClose = "Tap to continue",
+	chances = "Chances",
+}
+
+Strings.it = {
+	blow = "SOFFIA!",
+	auto = "AUTO",
+	shop = "Negozio",
+	pets = "Animali",
+	rebirth = "Rinascita",
+	codes = "Codici",
+	zones = "Mondi",
+	gift = "Regalo",
+	giftReady = "APRI!",
+	multiplier = "x{n} bolle",
+	promptHatch = "Schiudi",
+	promptShop = "Apri Negozio",
+	promptUnlock = "Sblocca",
+	promptChest = "Apri Forziere",
+	promptRebirth = "Rinascita",
+	welcome = "Benvenuto in Bubble Buddies! Tocca SOFFIA per fare le bolle 🫧",
+	welcomeBack = "Bentornato! 🫧",
+	full = "Il barattolo è pieno! Segui la freccia per VENDERE 💰",
+	sold = "+{n} 🪙",
+	notEnough = "Ti servono {n} 🪙",
+	bought = "Hai preso: {item}! ✨",
+	zoneUnlocked = "{zone} è aperto! 🎉",
+	unlockPrev = "Prima apri {zone}!",
+	zoneLocked = "Questo mondo è chiuso 🔒",
+	invFull = "La borsa degli animali è piena! Eliminane qualcuno 🐾",
+	slotsFull = "Tutti i posti sono pieni ({n})",
+	rebirthDone = "RINASCITA! Ora x{n} bolle per sempre! 🌀",
+	codeOk = "Il codice funziona! 🎉",
+	codeBad = "Questo codice non esiste 🤔",
+	codeUsed = "Hai già usato questo codice",
+	giftGot = "Regalo: +{n} 🪙 🎁",
+	daily = "Premio del giorno {d}: +{n} 🪙 📅",
+	chestGot = "Tesoro! +{n} 🪙 🏆",
+	chestWait = "Il forziere sarà pronto tra {t} ⏳",
+	coinPick = "+{n} 🪙",
+	noSave = "Ora non possiamo salvare i tuoi progressi 😢",
+	announceHatch = "⭐ {player} ha trovato {pet} ({rarity})! ⭐",
+	announceRebirth = "🌀 {player} è RINATO! (x{n}) 🌀",
+	newPet = "Nuovo animale: {pet}!",
+	deleted = "Animale eliminato",
+	shopTitle = "🛒 Negozio",
+	wands = "🪄 Bacchette",
+	jars = "🫙 Barattoli",
+	buy = "Compra",
+	owned = "✔",
+	power = "{n} a soffio",
+	capacity = "Contiene {n}",
+	petsTitle = "🐾 I miei Animali",
+	equipBest = "⭐ Metti i Migliori",
+	equip = "Usa",
+	unequip = "Togli",
+	delete = "Elimina",
+	petsCount = "{n}/{max} animali",
+	slots = "In uso {n}/{max}",
+	boost = "+{n}x",
+	rebirthTitle = "🌀 Rinascita",
+	rebirthDesc = "Ricomincia e ottieni x{n} bolle PER SEMPRE!\nTieni animali e mondi.",
+	rebirthPrice = "Prezzo: {n} 🪙",
+	rebirthBtn = "RINASCI!",
+	codesTitle = "🎟️ Codici",
+	codesHint = "Scrivi un codice",
+	redeem = "Usa",
+	zonesTitle = "🗺️ Mondi",
+	teleport = "Vai!",
+	locked = "🔒 {n} 🪙",
+	tapToClose = "Tocca per continuare",
+	chances = "Probabilità",
+}
+
+local Lang = {}
+
+function Lang.For(localeId)
+	local code = string.lower(string.sub(localeId or "en", 1, 2))
+	local strings = Strings[code] or Strings.en
+	return function(key, params)
+		local text = strings[key] or Strings.en[key] or key
+		return Util.Format(text, params)
+	end
+end
+
+return Lang
